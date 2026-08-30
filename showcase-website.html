@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rugby Australia | Match & Franchise Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── Design Tokens — Light Portal Theme ────────────────────── */
+    :root {
+      --accent:        #FFCC00;
+      --accent-dim:    rgba(255,204,0,0.12);
+      --accent-border: rgba(255,204,0,0.35);
+      --bg:            #F3F4F6;
+      --bg-2:          #FFFFFF;
+      --bg-card:       #FFFFFF;
+      --text:          #111827;
+      --text-2:        #374151;
+      --text-3:        #9CA3AF;
+      --border:        rgba(0,0,0,0.08);
+      --border-mid:    rgba(0,0,0,0.13);
+      --r-sm:          8px;
+      --r-md:          12px;
+      --r-lg:          18px;
+      --r-xl:          24px;
+      --shadow:        0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+      --shadow-lg:     0 4px 20px rgba(0,0,0,0.09), 0 16px 48px rgba(0,0,0,0.07);
+    }
+
+    /* ─── Dark tokens scoped to slide-out panel only ────────────── */
+    .slide-out-panel {
+      --bg:            #003C1E;
+      --bg-chat:       #0e1d2d;
+      --bg-card:       #132030;
+      --text:          #FFFFFF;
+      --text-2:        rgba(255,255,255,0.70);
+      --text-3:        rgba(255,255,255,0.42);
+      --border:        rgba(255,255,255,0.07);
+      --border-mid:    rgba(255,255,255,0.12);
+    }
+
+    /* ─── Reset & Base ──────────────────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); overflow-x: hidden; line-height: 1.6; }
+    img, svg { display: block; }
+    button { font-family: inherit; }
+
+    /* ─── Utility ───────────────────────────────────────────────── */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+    .section { padding: 80px 0; }
+    .label {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 14px;
+    }
+    .label::before {
+      content: ''; display: block; width: 20px; height: 1.5px;
+      background: var(--accent); flex-shrink: 0;
+    }
+    .fade-up { opacity: 0; transform: translateY(22px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+    /* ─── Utility Bar ────────────────────────────────────────────── */
+    .utility-bar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      height: 28px;
+      background: #003C1E;
+      display: flex; align-items: center;
+    }
+    .utility-bar .container {
+      display: flex; align-items: center; justify-content: flex-end;
+      gap: 0; font-size: 11px;
+    }
+    .utility-item {
+      color: rgba(255,255,255,0.45); padding: 0 12px;
+      border-right: 1px solid rgba(255,255,255,0.08);
+      cursor: pointer; transition: color 0.15s;
+      text-decoration: none;
+    }
+    .utility-item:last-child { border-right: none; }
+    .utility-item:hover { color: var(--accent); }
+    .utility-confidential {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: rgba(255,204,0,0.55);
+      padding: 0 12px; border-right: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* ─── Main Header ────────────────────────────────────────────── */
+    .main-header {
+      position: fixed; top: 28px; left: 0; right: 0; z-index: 190;
+      height: 60px;
+      background: #FFFFFF;
+      border-bottom: 1px solid rgba(0,0,0,0.09);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+      display: flex; align-items: center;
+    }
+    .header-inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 40px;
+      display: flex; align-items: center; gap: 0; width: 100%;
+    }
+
+    /* Rugby Australia Logo */
+    .ra-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; flex-shrink: 0; }
+    .ra-logo-img { height: 34px; width: auto; }
+    .ra-logo-text {
+      font-size: 15px; font-weight: 700; color: #003C1E; letter-spacing: -0.02em;
+    }
+    .ra-logo-text .pipe { color: #D1D5DB; margin: 0 5px; font-weight: 300; }
+    .ra-logo-sub { font-size: 13px; font-weight: 500; color: #6B7280; }
+
+    .header-divider { width: 1px; height: 24px; background: rgba(0,0,0,0.1); margin: 0 20px; flex-shrink: 0; }
+
+    /* Main nav links */
+    .main-nav { display: flex; align-items: center; gap: 2px; }
+    .nav-link {
+      font-size: 14px; font-weight: 500; color: #4B5563;
+      text-decoration: none; padding: 5px 12px; border-radius: 8px;
+      transition: background 0.15s, color 0.15s; white-space: nowrap;
+    }
+    .nav-link:hover { background: #F3F4F6; color: #111827; }
+    .nav-link.active { background: rgba(255,204,0,0.14); color: #92600A; font-weight: 600; }
+
+    /* Header right controls */
+    .header-right { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+    .header-search {
+      display: flex; align-items: center; gap: 8px;
+      background: #F9FAFB; border: 1px solid rgba(0,0,0,0.09);
+      border-radius: 10px; padding: 6px 12px;
+      width: 192px; flex-shrink: 0;
+    }
+    .header-search svg { flex-shrink: 0; color: #9CA3AF; }
+    .header-search input {
+      border: none; background: transparent; outline: none;
+      font-size: 13px; color: #374151; font-family: inherit; width: 100%;
+    }
+    .header-search input::placeholder { color: #9CA3AF; }
+    .header-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      color: #6B7280; cursor: pointer;
+      transition: background 0.15s; flex-shrink: 0;
+      border: none; background: transparent;
+    }
+    .header-icon:hover { background: #F3F4F6; }
+    .header-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--accent); color: #003C1E;
+      font-size: 11px; font-weight: 800; letter-spacing: 0.02em;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; cursor: pointer; margin-left: 4px;
+    }
+
+    /* ─── Page body offset for fixed header stack ────────────────── */
+    .page-body { padding-top: 88px; /* 28px utility + 60px header */ }
+
+    /* ─── Hero Stripe ─────────────────────────────────────────────── */
+    .hero-stripe {
+      background: linear-gradient(130deg, #FFCC00 0%, #FFCC00 55%, #FFDD66 100%);
+      padding: 44px 0 36px;
+    }
+    .hero-stripe .container {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      flex-wrap: wrap; gap: 28px;
+    }
+    .hero-greeting-block {}
+    .hero-eyebrow {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(0,60,30,0.5); margin-bottom: 6px;
+    }
+    .hero-welcome-text {
+      font-size: clamp(22px, 2.8vw, 28px); font-weight: 800;
+      color: #003C1E; letter-spacing: -0.03em; line-height: 1.15;
+    }
+    .hero-welcome-sub {
+      font-size: 13px; color: rgba(0,60,30,0.6); margin-top: 4px; font-weight: 500;
+    }
+    .hero-quick-stats { display: flex; gap: 28px; flex-wrap: wrap; align-items: center; }
+    .portal-stat { display: flex; flex-direction: column; gap: 2px; }
+    .portal-stat-value { font-size: 24px; font-weight: 800; color: #003C1E; letter-spacing: -0.03em; }
+    .portal-stat-label {
+      font-size: 10px; color: rgba(0,60,30,0.55); font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .stat-divider { width: 1px; height: 36px; background: rgba(0,60,30,0.15); }
+
+    /* ─── Portal Content Area ─────────────────────────────────────── */
+    .portal-content { background: #F3F4F6; padding: 36px 0 0; }
+
+    /* ─── AI Trigger Card ─────────────────────────────────────────── */
+    .ai-trigger-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(0,0,0,0.08);
+      border-radius: var(--r-xl);
+      padding: 36px 44px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-lg);
+      display: flex; align-items: center; justify-content: space-between; gap: 40px;
+      flex-wrap: wrap;
+    }
+    .ai-trigger-card-left {}
+    .ai-trigger-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: #92600A;
+      margin-bottom: 10px;
+    }
+    .ai-trigger-eyebrow::before { content: ''; width: 20px; height: 1.5px; background: var(--accent); }
+    .ai-trigger-title {
+      font-size: clamp(20px, 2.2vw, 26px); font-weight: 800;
+      color: #111827; letter-spacing: -0.03em; margin-bottom: 8px; line-height: 1.2;
+    }
+    .ai-trigger-desc { font-size: 14px; color: #4B5563; line-height: 1.6; max-width: 540px; }
+    .ai-trigger-badges { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .ai-trigger-badge {
+      font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 20px;
+      background: #F3F4F6; color: #6B7280; border: 1px solid rgba(0,0,0,0.08);
+    }
+    .ai-trigger-badge.green { background: rgba(52,211,153,0.09); color: #065F46; border-color: rgba(52,211,153,0.2); }
+    .ai-trigger-cta { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; flex-shrink: 0; }
+    .open-panel-btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: #FFCC00; color: #003C1E;
+      font-size: 15px; font-weight: 700; padding: 15px 30px;
+      border-radius: var(--r-lg); border: none; cursor: pointer;
+      letter-spacing: -0.01em;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(255,204,0,0.35);
+    }
+    .open-panel-btn:hover { background: #FFCC00; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(255,204,0,0.5); }
+    .open-panel-btn-note { font-size: 11px; color: #9CA3AF; }
+
+    /* ─── Section header (shared) ────────────────────────────────── */
+    .section-header { margin-bottom: 32px; }
+    .section-headline {
+      font-size: clamp(24px, 2.5vw, 32px); font-weight: 800;
+      color: #111827; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 8px;
+    }
+    .section-sub { font-size: 15px; color: #4B5563; max-width: 640px; line-height: 1.55; }
+
+    /* ─── Challenge (Problem) Section ────────────────────────────── */
+    #problem { background: #F3F4F6; padding: 0 0 40px; }
+    .challenge-details {
+      background: #FFFFFF;
+      border: 1px solid rgba(0,0,0,0.08);
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .challenge-details summary {
+      padding: 24px 32px;
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; list-style: none; user-select: none;
+      border-bottom: 1px solid transparent;
+      transition: background 0.15s;
+    }
+    .challenge-details summary::-webkit-details-marker { display: none; }
+    .challenge-details summary:hover { background: #FAFAFA; }
+    .challenge-details[open] summary { border-bottom-color: rgba(0,0,0,0.08); }
+    .challenge-summary-left { display: flex; align-items: center; gap: 16px; }
+    .challenge-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: rgba(255,204,0,0.12); border: 1px solid rgba(255,204,0,0.25);
+      display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+    }
+    .challenge-summary-title { font-size: 17px; font-weight: 700; color: #111827; letter-spacing: -0.01em; }
+    .challenge-summary-sub { font-size: 13px; color: #6B7280; margin-top: 2px; }
+    .challenge-chevron {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: #F3F4F6; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: transform 0.25s; color: #6B7280;
+    }
+    .challenge-details[open] .challenge-chevron { transform: rotate(180deg); }
+    .challenge-body { padding: 40px 32px; }
+    .problem-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start;
+    }
+    .problem-headline {
+      font-size: clamp(24px, 2.5vw, 32px); font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 14px; color: #111827;
+    }
+    .problem-body { font-size: 15px; color: #4B5563; line-height: 1.65; margin-bottom: 24px; }
+    .pain-list { display: flex; flex-direction: column; gap: 12px; }
+    .pain-item {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 16px; border-radius: var(--r-lg);
+      border: 1px solid rgba(0,0,0,0.07); background: #F9FAFB;
+    }
+    .pain-icon {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: #F3F4F6; border: 1px solid rgba(0,0,0,0.07);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 16px;
+    }
+    .pain-text h4 { font-size: 14px; font-weight: 600; margin-bottom: 3px; color: #111827; }
+    .pain-text p { font-size: 13px; color: #6B7280; line-height: 1.5; }
+
+    /* "Before" interface — deliberately dark to show the old-world dashboard */
+    .before-interface {
+      background: #003C1E; border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--r-xl); overflow: hidden;
+    }
+    .before-interface-header {
+      padding: 14px 20px; background: rgba(255,255,255,0.03);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
+    .before-title { margin-left: 8px; font-size: 12px; color: rgba(255,255,255,0.4); }
+    .before-body { padding: 24px; }
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .filter-pill {
+      font-size: 11px; padding: 5px 12px; border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.42); cursor: pointer;
+    }
+    .filter-pill.active { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.70); }
+    .chart-placeholder {
+      height: 140px; background: rgba(255,255,255,0.02); border-radius: var(--r-md);
+      border: 1px dashed rgba(255,255,255,0.07);
+      display: flex; align-items: center; justify-content: center; margin-bottom: 20px;
+    }
+    .chart-placeholder-text { font-size: 12px; color: rgba(255,255,255,0.4); }
+    .before-footer {
+      padding: 14px 20px; border-top: 1px solid rgba(255,255,255,0.07);
+      font-size: 12px; color: rgba(255,255,255,0.4);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .before-ticket {
+      background: rgba(255,100,100,0.1); color: #ff8080;
+      font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 6px;
+    }
+
+    /* ─── Stories Section ────────────────────────────────────────── */
+    #stories { background: #F3F4F6; padding: 40px 0 80px; }
+    .stories-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .story-card {
+      background: #FFFFFF; border: 1px solid rgba(0,0,0,0.07);
+      border-radius: var(--r-xl); overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: box-shadow 0.25s, transform 0.25s; cursor: default;
+    }
+    .story-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+    .story-card-header { padding: 24px 24px 0; }
+    .story-number {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+      color: #92600A; text-transform: uppercase; margin-bottom: 8px;
+    }
+    .story-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; color: #111827; }
+    .story-desc { font-size: 13px; color: #4B5563; line-height: 1.55; margin-bottom: 20px; }
+    .story-chart-area {
+      margin: 0 24px;
+      background: #003C1E; border-radius: var(--r-md);
+      padding: 20px; border: 1px solid rgba(0,0,0,0.06);
+      height: 160px; position: relative; overflow: hidden;
+    }
+    .story-card-footer {
+      padding: 16px 24px; border-top: 1px solid rgba(0,0,0,0.06); margin-top: 16px;
+    }
+    .story-question {
+      font-size: 13px; font-style: italic; color: #6B7280;
+      padding-left: 12px; border-left: 2px solid rgba(255,204,0,0.4); line-height: 1.5;
+    }
+
+    /* SVG Charts */
+    .mini-chart { width: 100%; height: 100%; }
+
+    /* ─── Architecture Section ───────────────────────────────────── */
+    #architecture { background: #FFFFFF; padding: 80px 0; }
+    .arch-intro { max-width: 680px; margin-bottom: 48px; }
+    .arch-headline {
+      font-size: clamp(24px, 2.5vw, 32px); font-weight: 800;
+      color: #111827; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 8px;
+    }
+    .arch-sub { font-size: 15px; color: #4B5563; line-height: 1.55; }
+    .arch-diagram { max-width: 900px; margin: 0 auto; display: flex; align-items: stretch; gap: 0; }
+    .arch-node {
+      flex: 1; padding: 28px 20px;
+      background: #F9FAFB; border: 1px solid rgba(0,0,0,0.07);
+      border-radius: var(--r-xl); text-align: center;
+    }
+    .arch-connector { display: flex; align-items: center; justify-content: center; padding: 0 8px; flex-shrink: 0; }
+    .arch-arrow { display: flex; flex-direction: column; align-items: center; gap: 6px; color: #9CA3AF; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .arch-arrow-line { width: 48px; height: 1px; background: rgba(255,204,0,0.45); position: relative; }
+    .arch-arrow-line::after { content: '▶'; position: absolute; right: -6px; top: 50%; transform: translateY(-50%); font-size: 8px; color: var(--accent); }
+    .arch-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      margin: 0 auto 14px;
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
+    }
+    .arch-icon.yellow { background: rgba(255,204,0,0.12); border: 1px solid rgba(255,204,0,0.3); }
+    .arch-icon.white { background: #FFFFFF; border: 1px solid rgba(0,0,0,0.09); }
+    .arch-node-title { font-size: 15px; font-weight: 700; color: #111827; margin-bottom: 6px; }
+    .arch-node-desc { font-size: 12px; color: #6B7280; line-height: 1.5; }
+    .arch-pill {
+      display: inline-block; margin-top: 10px;
+      font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 3px 10px; border-radius: 20px;
+      background: rgba(255,204,0,0.1); color: #92600A; border: 1px solid rgba(255,204,0,0.3);
+    }
+    .arch-guarantee { max-width: 900px; margin: 28px auto 0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    .arch-g-item {
+      padding: 20px; background: #F9FAFB; border: 1px solid rgba(0,0,0,0.07);
+      border-radius: var(--r-lg); text-align: center;
+    }
+    .arch-g-icon { font-size: 20px; margin-bottom: 8px; }
+    .arch-g-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; color: #111827; }
+    .arch-g-desc { font-size: 12px; color: #6B7280; line-height: 1.45; }
+
+    /* ─── CTA / Request Access Section ──────────────────────────── */
+    #cta { background: #F3F4F6; padding: 80px 0; }
+    .request-access-card {
+      background: #FFFFFF; border: 1px solid rgba(0,0,0,0.08);
+      border-radius: var(--r-xl); box-shadow: var(--shadow-lg);
+      padding: 56px 64px; text-align: center; max-width: 780px; margin: 0 auto;
+    }
+    .cta-headline {
+      font-size: clamp(28px, 3.5vw, 44px); font-weight: 900;
+      color: #111827; letter-spacing: -0.04em; line-height: 1.05; margin-bottom: 16px;
+    }
+    .cta-sub { font-size: 16px; color: #4B5563; margin-bottom: 40px; line-height: 1.6; }
+    .cta-btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--accent); color: #003C1E;
+      font-size: 15px; font-weight: 700; padding: 16px 32px;
+      border-radius: var(--r-lg); text-decoration: none;
+      letter-spacing: -0.01em;
+      transition: background 0.2s, transform 0.15s;
+      box-shadow: 0 2px 10px rgba(255,204,0,0.35);
+    }
+    .cta-btn:hover { background: #FFCC00; transform: translateY(-1px); }
+    .cta-note { margin-top: 16px; font-size: 12px; color: #9CA3AF; }
+
+    /* ─── Footer ─────────────────────────────────────────────────── */
+    footer { background: #003C1E; border-top: 1px solid rgba(255,255,255,0.06); padding: 28px 0; text-align: center; }
+    .footer-confidential {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.10em; text-transform: uppercase;
+      color: rgba(255,204,0,0.55); margin-bottom: 6px;
+    }
+    .footer-text { font-size: 11px; color: rgba(255,255,255,0.3); }
+
+    /* ─── Panel Overlay ──────────────────────────────────────────── */
+    .panel-overlay {
+      position: fixed; inset: 0; z-index: 300;
+      background: rgba(0,0,0,0.5); backdrop-filter: blur(2px);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .panel-overlay.panel-open { opacity: 1; pointer-events: all; }
+
+    /* ─── Slide-Out Panel ────────────────────────────────────────── */
+    .slide-out-panel {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: var(--panel-width, min(900px, 80vw));
+      z-index: 400;
+      background: #0e1d2d;
+      transform: translateX(100%);
+      transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+      display: flex; flex-direction: column;
+      box-shadow: -8px 0 48px rgba(0,0,0,0.35);
+    }
+    .slide-out-panel.panel-open { transform: translateX(0); }
+    .panel-resize-handle {
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 6px; cursor: col-resize; z-index: 10;
+      background: transparent;
+      transition: background 0.15s;
+    }
+    .panel-resize-handle:hover,
+    .panel-resize-handle.dragging { background: rgba(255,204,0,0.35); }
+    .panel-header-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px 0; flex-shrink: 0;
+    }
+    .panel-header-title {
+      font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.4);
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .panel-close-btn {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.55); font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: background 0.15s, color 0.15s;
+    }
+    .panel-close-btn:hover { background: rgba(255,255,255,0.13); color: #FFFFFF; }
+
+    /* Chat fills the panel */
+    .slide-out-panel .chat-wrap {
+      max-width: 100%; margin: 0;
+      border-radius: 0; border: none; box-shadow: none;
+      flex: 1; display: flex; flex-direction: column; min-height: 0;
+      background: var(--bg-chat);
+    }
+    .slide-out-panel .chat-messages { max-height: none; flex: 1; min-height: 0; }
+
+    /* ─── Chat Interface styles (vars resolved via .slide-out-panel scope) ── */
+    .chat-wrap {
+      background: var(--bg-chat);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--r-xl);
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.5);
+    }
+    .chat-header {
+      padding: 16px 24px;
+      background: rgba(255,255,255,0.02);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .chat-header-left { display: flex; align-items: center; gap: 12px; }
+    .chat-logo {
+      width: 32px; height: 32px; background: var(--accent); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .chat-logo svg { width: 18px; height: 18px; }
+    .chat-title { font-size: 14px; font-weight: 600; color: var(--text); }
+    .chat-subtitle { font-size: 11px; color: var(--text-3); margin-top: 1px; }
+    .chat-badges { display: flex; gap: 8px; }
+    .chat-badge {
+      font-size: 10px; font-weight: 600; letter-spacing: 0.06em;
+      padding: 4px 10px; border-radius: 20px;
+      border: 1px solid var(--border-mid); color: var(--text-3);
+      background: transparent;
+    }
+    .chat-badge.green { border-color: rgba(52,211,153,0.3); color: #34d399; }
+
+    .chat-messages { padding: 24px; min-height: 280px; max-height: 520px; overflow-y: auto; }
+    .msg { display: flex; gap: 12px; margin-bottom: 20px; }
+    .msg.user { flex-direction: row-reverse; }
+    .msg-avatar {
+      width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700;
+    }
+    .msg-avatar.user-av { background: rgba(255,204,0,0.15); color: var(--accent); }
+    .msg-avatar.bot-av { background: var(--accent); color: #003C1E; }
+    .msg-bubble {
+      max-width: 680px; padding: 14px 18px;
+      border-radius: var(--r-lg); font-size: 15px; line-height: 1.6;
+    }
+    .msg.user .msg-bubble {
+      background: rgba(255,204,0,0.10);
+      border: 1px solid var(--accent-border);
+      color: var(--text);
+      border-top-right-radius: var(--r-sm);
+    }
+    .msg.bot .msg-bubble {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      border-top-left-radius: var(--r-sm);
+    }
+    .msg-bubble strong { color: var(--text); font-weight: 600; }
+    .msg-bubble .highlight { color: var(--accent); font-weight: 600; }
+
+    /* Markdown content styles */
+    .md-content h2 { font-size: 18px; font-weight: 700; color: var(--text); margin: 20px 0 10px; letter-spacing: -0.02em; }
+    .md-content h3 { font-size: 15px; font-weight: 600; color: var(--text); margin: 16px 0 8px; }
+    .md-content p  { margin: 8px 0; color: var(--text-2); }
+    .md-content hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+    .md-content ul, .md-content ol { padding-left: 20px; margin: 8px 0; }
+    .md-content li { margin: 4px 0; color: var(--text-2); }
+    .md-content strong { color: var(--text); font-weight: 600; }
+    .md-content code  { font-family: 'SF Mono','Fira Code',monospace; font-size: 12px;
+                        background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 4px; }
+    .md-content pre   { background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+                        border-radius: var(--r-sm); padding: 14px; overflow-x: auto; margin: 12px 0; }
+    .md-content pre code { background: none; padding: 0; font-size: 12px; }
+    .md-content table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; margin: 14px 0; font-size: 13px; }
+    .md-content th    { padding: 8px 12px; background: rgba(255,255,255,0.06);
+                        color: var(--text); font-weight: 600; text-align: left;
+                        border-bottom: 1px solid var(--border-mid); }
+    .md-content td    { padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--text-2); }
+    .md-content tr:last-child td { border-bottom: none; }
+
+    /* History view switcher */
+    .mode-switcher-row {
+      display: flex; gap: 6px; padding: 10px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,0.015); flex-wrap: wrap;
+    }
+    .mode-btn {
+      font-family: inherit; font-size: 11px; font-weight: 600; color: var(--text-3);
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border-mid);
+      border-radius: 999px; padding: 6px 12px; cursor: pointer; transition: all 0.15s;
+    }
+    .mode-btn:hover { border-color: var(--accent-border); color: var(--text-2); }
+    .mode-btn.active { background: var(--accent); color: #003C1E; border-color: var(--accent); }
+
+    /* History chrome — collapsed strip */
+    .history-strip { margin-bottom: 12px; }
+    .history-row {
+      display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; margin-bottom: 6px;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: var(--r-md);
+      font-size: 12px; color: var(--text-3); cursor: pointer; transition: border-color 0.15s;
+    }
+    .history-row:hover { border-color: var(--border-mid); }
+    .history-row .qnum {
+      font-weight: 700; color: var(--text-3); font-size: 10px; background: rgba(255,255,255,0.06);
+      border-radius: 5px; padding: 2px 6px; margin-top: 1px; flex-shrink: 0;
+    }
+    .history-row .qtext { flex: 1; color: var(--text-2); }
+    .history-row .chev { color: var(--text-3); font-size: 11px; margin-top: 1px; }
+    .history-row .expanded-answer { margin-top: 10px; font-size: 12px; color: var(--text-3); line-height: 1.5; }
+
+    /* History chrome — breadcrumb chips */
+    .crumb-row { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .crumb {
+      font-size: 11.5px; font-weight: 500; color: var(--text-3); background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border); border-radius: 999px; padding: 6px 13px; max-width: 260px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: default;
+    }
+    .crumb-arrow { color: var(--text-3); font-size: 11px; }
+
+    /* History chrome — side drawer */
+    .drawer-frame { display: flex; flex: 1; min-height: 0; }
+    .drawer-main { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+    .drawer-panel {
+      width: 220px; flex-shrink: 0; background: rgba(0,0,0,0.22); border-left: 1px solid var(--border);
+      padding: 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto;
+    }
+    .drawer-title { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); margin-bottom: 4px; }
+    .drawer-item { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 10px; }
+    .drawer-item .dq { font-size: 11.5px; color: var(--text-2); line-height: 1.4; margin-bottom: 5px; }
+    .drawer-item .da { font-size: 11px; color: var(--text-3); line-height: 1.4; }
+
+    /* Typing indicator */
+    .typing-dots { display: flex; gap: 5px; align-items: center; padding: 4px 0; }
+    .typing-dots span {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--text-3);
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.30s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(1); opacity: 0.4; }
+      40% { transform: scale(1.2); opacity: 1; }
+    }
+
+    /* Query trace */
+    .query-trace {
+      font-size: 12px; color: var(--text-3); font-family: 'SF Mono', 'Fira Code', monospace;
+      background: rgba(0,0,0,0.3); border-radius: var(--r-sm);
+      padding: 12px 16px; margin-bottom: 12px;
+      border: 1px solid var(--border);
+      line-height: 1.8;
+    }
+    .trace-line { display: flex; gap: 8px; }
+    .trace-ok { color: #34d399; }
+    .trace-spin { color: var(--accent); }
+    .trace-error { color: #f87171; }
+
+    .response-actions {
+      display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+      margin-top: 10px;
+    }
+    .response-action-btn {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+      padding: 7px 13px; border-radius: var(--r-sm);
+      border: 1px solid var(--border-mid);
+      background: rgba(255,255,255,0.04); color: var(--text-2);
+      cursor: pointer; font-family: inherit;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .response-action-btn:hover { border-color: var(--accent-border); color: var(--accent); }
+    .response-action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .desktop-proposal {
+      margin-top: 12px; padding: 12px 14px; border-radius: var(--r-sm);
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border-mid);
+    }
+    .desktop-proposal-label { font-size: 12px; color: var(--text-3); line-height: 1.5; margin-bottom: 10px; }
+    .desktop-proposal-field-label {
+      display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; color: var(--text-3); margin-bottom: 4px;
+    }
+    .desktop-proposal-input, .desktop-proposal-textarea {
+      width: 100%; box-sizing: border-box; margin-bottom: 10px;
+      background: rgba(0,0,0,0.3); color: var(--text-1);
+      border: 1px solid var(--border); border-radius: var(--r-sm);
+      padding: 8px 10px; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12px;
+    }
+    .desktop-proposal-textarea { resize: vertical; }
+    .desktop-proposal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+    /* Response chart */
+    .response-chart {
+      margin-top: 20px; padding: 20px;
+      background: rgba(0,0,0,0.25); border-radius: var(--r-md);
+      border: 1px solid var(--border);
+    }
+    .chart-title-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .chart-label { font-size: 11px; font-weight: 600; color: var(--text-3); letter-spacing: 0.08em; text-transform: uppercase; }
+    .chart-period { font-size: 11px; color: var(--text-3); }
+
+    .bar-chart { display: flex; flex-direction: column; gap: 10px; }
+    .bar-row { display: flex; align-items: center; gap: 12px; }
+    .bar-name { font-size: 12px; color: var(--text-2); width: 130px; flex-shrink: 0; text-align: right; }
+    .bar-track { flex: 1; height: 24px; background: rgba(255,255,255,0.04); border-radius: 4px; overflow: hidden; position: relative; }
+    .bar-fill {
+      height: 100%; border-radius: 4px;
+      background: rgba(255,255,255,0.15);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.8s cubic-bezier(0.34,1.2,0.64,1);
+    }
+    .bar-fill.accent { background: var(--accent); }
+    .bar-fill.spike { background: rgba(255,80,80,0.7); }
+    .bar-fill.ok-fill { background: rgba(52,211,153,0.35); }
+    .bar-val { font-size: 12px; font-weight: 600; color: var(--text-2); width: 55px; }
+    .bar-delta { font-size: 11px; font-weight: 600; }
+    .bar-delta.up { color: #f87171; }
+    .bar-delta.ok { color: #34d399; }
+    .bars-active .bar-fill { transform: scaleX(1); }
+
+    /* Meta line */
+    .response-meta {
+      margin-top: 16px; padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+    }
+    .meta-chip {
+      font-size: 11px; color: var(--text-3);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .meta-chip .dot-green {
+      width: 6px; height: 6px; border-radius: 50%; background: #34d399;
+    }
+    .meta-chip strong { color: var(--accent); font-weight: 700; }
+
+    .chat-input-area {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      background: rgba(255,255,255,0.01);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .chat-input {
+      flex: 1; background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 12px 16px;
+      font-size: 14px; color: var(--text-2);
+      font-family: inherit; outline: none;
+      transition: border-color 0.2s;
+    }
+    .chat-input::placeholder { color: var(--text-3); }
+    .chat-input:focus { border-color: var(--accent-border); }
+    .chat-send {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--accent); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s; flex-shrink: 0;
+    }
+    .chat-send:hover { background: #ffd633; }
+    .chat-send svg { width: 16px; height: 16px; }
+
+    .replay-btn {
+      display: flex; align-items: center; gap: 8px; margin: 24px auto 0;
+      background: transparent; border: 1px solid var(--border-mid);
+      color: var(--text-3); font-size: 13px; font-weight: 500;
+      padding: 10px 20px; border-radius: var(--r-md); cursor: pointer;
+      transition: all 0.2s; font-family: inherit;
+    }
+    .replay-btn:hover { border-color: var(--accent-border); color: var(--accent); }
+
+    /* Prompt chips */
+    .prompt-chips {
+      padding: 12px 24px 0;
+      display: flex; gap: 10px; flex-wrap: wrap;
+    }
+    .prompt-chip {
+      display: flex; align-items: flex-start; gap: 8px;
+      padding: 10px 14px; border-radius: var(--r-md);
+      border: 1px solid var(--border-mid);
+      background: rgba(255,255,255,0.03);
+      cursor: pointer; transition: all 0.2s; flex: 1; min-width: 200px;
+      font-family: inherit; text-align: left;
+    }
+    .prompt-chip:hover {
+      border-color: var(--accent-border);
+      background: var(--accent-dim);
+    }
+    .prompt-chip.active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .prompt-chip-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+    .prompt-chip-body {}
+    .prompt-chip-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.10em;
+      text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 3px;
+    }
+    .prompt-chip-text { font-size: 12px; color: var(--text-2); line-height: 1.45; display: block; }
+    .prompt-chip-link {
+      display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 600;
+      color: var(--accent); text-decoration: underline; cursor: pointer;
+    }
+    .prompt-chip-link:hover { color: #ffd633; }
+
+    /* ─── Floating Trigger ───────────────────────────────────────── */
+    .floating-trigger {
+      position: fixed; bottom: 28px; right: 28px; z-index: 250;
+      display: flex; align-items: center; gap: 10px;
+      background: #FFCC00; color: #003C1E;
+      font-size: 14px; font-weight: 700; padding: 14px 22px;
+      border-radius: 100px; border: none; cursor: pointer;
+      box-shadow: 0 4px 20px rgba(255,204,0,0.45), 0 8px 32px rgba(0,0,0,0.15);
+      font-family: inherit; letter-spacing: -0.01em;
+      transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+    .floating-trigger:hover {
+      background: #FFCC00; transform: translateY(-2px);
+      box-shadow: 0 6px 28px rgba(255,204,0,0.55), 0 12px 40px rgba(0,0,0,0.18);
+    }
+    .floating-trigger svg { flex-shrink: 0; }
+
+    /* ─── Hidden by default ──────────────────────────────────────── */
+    #chat-user-msg, #chat-loading, #chat-response { display: none; }
+
+    /* ─── Responsive ─────────────────────────────────────────────── */
+    @media (max-width: 1024px) {
+      .main-nav { display: none; }
+      .header-divider { display: none; }
+      .header-search { width: 160px; }
+    }
+    @media (max-width: 800px) {
+      .container { padding: 0 20px; }
+      .section { padding: 56px 0; }
+      .problem-grid { grid-template-columns: 1fr; gap: 32px; }
+      .stories-grid { grid-template-columns: 1fr; }
+      .arch-diagram { flex-direction: column; }
+      .arch-connector { transform: rotate(90deg); padding: 8px 0; }
+      .arch-guarantee { grid-template-columns: 1fr; }
+      .ai-trigger-card { padding: 24px 24px; flex-direction: column; }
+      .ai-trigger-cta { align-items: flex-start; width: 100%; }
+      .open-panel-btn { width: 100%; justify-content: center; }
+      .request-access-card { padding: 36px 24px; }
+      .slide-out-panel { width: 100vw !important; }
+      .hero-quick-stats { gap: 20px; }
+      .stat-divider { display: none; }
+      .floating-trigger { bottom: 20px; right: 20px; padding: 12px 18px; font-size: 13px; }
+      .challenge-body { padding: 28px 20px; }
+    }
+    @media (max-width: 480px) {
+      .hero-stripe .container { flex-direction: column; }
+      .header-search { display: none; }
+      .floating-trigger { font-size: 0; gap: 0; width: 52px; height: 52px; border-radius: 50%; padding: 0; justify-content: center; }
+    }
+    @media (min-width: 1440px) {
+      .container { max-width: 1280px; }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
+</head>
+<body>
+
+<!-- ═══════════════════════════ UTILITY BAR ══ -->
+<div class="utility-bar">
+  <div class="container">
+    <span class="utility-confidential">Internal Only</span>
+    <a class="utility-item" href="#">IT Support</a>
+    <a class="utility-item" href="#">Accessibility</a>
+    <a class="utility-item" href="#">Sign Out</a>
+  </div>
+</div>
+
+<!-- ════════════════════════ MAIN HEADER ══ -->
+<header class="main-header">
+  <div class="header-inner">
+    <a class="ra-logo" href="#hero">
+      <div>
+        <div class="ra-logo-text">Rugby Australia<span class="pipe">|</span>Match &amp; Franchise Intelligence</div>
+      </div>
+    </a>
+
+    <div class="header-divider"></div>
+
+    <nav class="main-nav">
+      <a href="#hero" class="nav-link active">Home</a>
+      <a href="#stories" class="nav-link">Analytics</a>
+      <a href="#stories" class="nav-link">Reports</a>
+      <a href="#architecture" class="nav-link">Data</a>
+      <a href="#cta" class="nav-link">Admin</a>
+    </nav>
+
+    <div class="header-right">
+      <div class="header-search">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <circle cx="6.5" cy="6.5" r="5" stroke="#9CA3AF" stroke-width="1.5"/>
+          <path d="M10.5 10.5L14 14" stroke="#9CA3AF" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <input type="text" placeholder="Search portal…" />
+      </div>
+      <button class="header-icon" title="Notifications">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+          <path d="M10 2a6 6 0 00-6 6v3l-1.5 2H17.5L16 11V8a6 6 0 00-6-6z" stroke="#6B7280" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M8.5 16.5a1.5 1.5 0 003 0" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="header-avatar" title="Rugby Australia Analytics">RA</div>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════ PAGE BODY ══ -->
+<div class="page-body">
+
+<!-- ════════════════════════ HERO STRIPE ══ -->
+<section id="hero">
+  <div class="hero-stripe">
+    <div class="container">
+      <div class="hero-greeting-block">
+        <div class="hero-eyebrow">Exec Briefing · Thursday, 6 August 2026</div>
+        <div class="hero-welcome-text">Good morning.</div>
+        <div class="hero-welcome-sub">Your match &amp; franchise intelligence workspace · Rugby Australia</div>
+      </div>
+      <div class="hero-quick-stats">
+        <div class="portal-stat">
+          <span class="portal-stat-value">9.8K</span>
+          <span class="portal-stat-label">Chain Events Analysed</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="portal-stat">
+          <span class="portal-stat-value">55</span>
+          <span class="portal-stat-label">Wallabies Tests · 2020–2025</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="portal-stat">
+          <span class="portal-stat-value">2</span>
+          <span class="portal-stat-label">Datasources · 1 Conversation</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Trigger Card -->
+  <div class="portal-content">
+    <div class="container">
+      <div class="ai-trigger-card fade-up">
+        <div class="ai-trigger-card-left">
+          <div class="ai-trigger-eyebrow">Rugby Australia Match &amp; Franchise Intelligence</div>
+          <div class="ai-trigger-title">Powered by Tableau MCP</div>
+          <div class="ai-trigger-desc">
+            Ask any rugby question in plain English. Six seasons of Wallabies Test events and four seasons of Super Rugby Pacific tactical data — both live on your Tableau site — now conversationally accessible. Set-piece dominance, kicking territory, ruck tempo, pathway patterns. No query. No wait. No rebuild.
+          </div>
+          <div class="ai-trigger-badges">
+            <span class="ai-trigger-badge green">● MCP Connected</span>
+            <span class="ai-trigger-badge">Zero data movement</span>
+            <span class="ai-trigger-badge">Data Governance Compliant</span>
+            <span class="ai-trigger-badge">Live · Tableau Cloud</span>
+          </div>
+        </div>
+        <div class="ai-trigger-cta">
+          <button class="open-panel-btn" onclick="openPanel()">
+            Open AI Assistant
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M3 8h10M9 4l4 4-4 4" stroke="#003C1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <div class="open-panel-btn-note">Wallabies Tests · Super Rugby Pacific — one interface</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ THE CHALLENGE WE SOLVED ══ -->
+<section id="problem">
+  <div class="container">
+    <details class="challenge-details">
+      <summary>
+        <div class="challenge-summary-left">
+          <div class="challenge-icon">⚡</div>
+          <div>
+            <div class="challenge-summary-title">The Challenge We Solved</div>
+            <div class="challenge-summary-sub">How Rugby Australia's tactical data went from locked to conversational</div>
+          </div>
+        </div>
+        <div class="challenge-chevron">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </summary>
+      <div class="challenge-body">
+        <div class="problem-grid">
+          <div>
+            <div class="label">The status quo</div>
+            <h2 class="problem-headline">Your data is there.<br/>Getting to it isn't.</h2>
+            <p class="problem-body">Rugby Australia collects one of the richest tactical datasets in Australian professional sport. Every phase, every ruck, every kick, every set-piece — across six seasons of Wallabies Tests and four seasons of Super Rugby Pacific.<br/><br/>None of it was accessible conversationally. Every strategic question — "does the Brumbies' style show up in the Wallabies?" — still started with a two-week analyst ticket.</p>
+            <div class="pain-list">
+              <div class="pain-item">
+                <div class="pain-icon">⏱</div>
+                <div class="pain-text">
+                  <h4>Hours to days per question</h4>
+                  <p>A set-piece win-rate cross-cut, a ruck-tempo pattern by opposition, a franchise-to-Wallabies pathway measure — the numbers exist in your datasources today. Extracting them takes a two-week analyst ticket.</p>
+                </div>
+              </div>
+              <div class="pain-item">
+                <div class="pain-icon">🔒</div>
+                <div class="pain-text">
+                  <h4>Wallabies and franchise data split across dashboards</h4>
+                  <p>Test performance is one dashboard, Super Rugby franchise data another, and cross-cutting them is nobody's day job. The pathway pattern is where the coaching story lives.</p>
+                </div>
+              </div>
+              <div class="pain-item">
+                <div class="pain-icon">🎫</div>
+                <div class="pain-text">
+                  <h4>The insight that arrives after the fixture</h4>
+                  <p>The Brumbies convert turnovers into tries at 41% and the Wallabies match it at 38% — the pathway is measurable, but by the time the analyst delivers the answer, the next tour is already selected.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="before-interface">
+              <div class="before-interface-header">
+                <div class="dot dot-r"></div>
+                <div class="dot dot-y"></div>
+                <div class="dot dot-g"></div>
+                <span class="before-title">Wallabies Performance Dashboard — 2025 Season</span>
+              </div>
+              <div class="before-body">
+                <div class="filter-row">
+                  <div class="filter-pill active">All Channels</div>
+                  <div class="filter-pill">Q4 Close Games</div>
+                  <div class="filter-pill">Free Kicks</div>
+                  <div class="filter-pill">Branch</div>
+                  <div class="filter-pill active">High Severity</div>
+                  <div class="filter-pill">Q3 FY26</div>
+                </div>
+                <div class="chart-placeholder">
+                  <span class="chart-placeholder-text">Loading data… applying filters…</span>
+                </div>
+                <div style="height: 80px; background: rgba(255,255,255,0.02); border-radius: 8px; margin-bottom: 16px; border: 1px dashed rgba(255,255,255,0.07); display: flex; align-items: center; justify-content: center;">
+                  <span style="font-size: 12px; color: rgba(255,255,255,0.4);">Cross-datasource join not available in this view</span>
+                </div>
+              </div>
+              <div class="before-footer">
+                <span>Data as of yesterday · Analyst request pending (est. 2 days)</span>
+                <span class="before-ticket">IT-48823 Open</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ═══════════════════ LATEST ANALYTICS INSIGHTS ══ -->
+<section id="stories" class="section">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="label">Latest Analytics Insights</div>
+      <h2 class="section-headline">Four insights. One conversation.</h2>
+      <p class="section-sub">Set-piece dominance in Super Rugby. The Wallabies' territorial kicking game plan. Ruck tempo against top-tier opposition. The pathway pattern from your franchises to the national team. Four stories your Tableau site can already answer — but nobody's had time to ask.</p>
+    </div>
+
+    <div class="stories-grid">
+
+      <!-- Story 1: MCP Adoption Surge — real data: 8,777 → 29,097 queries/week (+232%) -->
+      <div class="story-card fade-up">
+        <div class="story-card-header">
+          <div class="story-number">Story 01 · Set-Piece Dominance</div>
+          <div class="story-title">A 21-Point Gap in Australian Set-Piece</div>
+          <div class="story-desc">The Reds win 91% of their set-piece starts. The Force win 70%. That's the elite Australian pack versus the rebuilding one — measurable across 1,400 scrum and lineout starts, and consistent every season. The Brumbies aren't far behind at 85%. Set-piece is a discipline you can invest in. The Reds prove it.</div>
+        </div>
+        <div class="story-chart-area">
+          <svg class="mini-chart" viewBox="0 0 320 120" preserveAspectRatio="xMidYMid meet">
+            <!-- Grid lines — max 38,086, normalised to SVG height 96 -->
+            <line x1="0" y1="96" x2="320" y2="96" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+            <line x1="0" y1="72" x2="320" y2="72" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+            <line x1="0" y1="48" x2="320" y2="48" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+            <line x1="0" y1="24" x2="320" y2="24" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+            <!-- Pre-surge baseline (8,777 / 38,086 = 23% → y=74) -->
+            <!-- Post-surge weeks: 29k=76%, 30k=79%, 28k=73%, 29k=76%, 35k=92%, 36k=96%, 38k=100% -->
+            <!-- y = 96 - (normalised * 90) -->
+            <!-- Week Oct-26: 8777 → y=96-(0.23*90)=75  -->
+            <!-- Week Nov-02: 29097 → y=96-(0.76*90)=27  — the surge -->
+            <!-- Week Nov-09: 29898 → y=96-(0.79*90)=25  -->
+            <!-- Week Nov-23: 28992 → y=96-(0.76*90)=27  -->
+            <!-- Week Dec-07: 36451 → y=96-(0.96*90)=10  -->
+            <!-- Week Jan-04: 27381 → y=96-(0.72*90)=31  -->
+            <!-- Week Feb-08: 30900 → y=96-(0.81*90)=23  -->
+            <!-- Week Mar-15: 27809 → y=96-(0.73*90)=30  -->
+            <!-- Area fill -->
+            <path d="M18,75 L50,75 L65,26 L90,25 L115,27 L140,22 L170,10 L200,31 L230,23 L260,30 L290,28 L290,96 L18,96 Z"
+              fill="rgba(255,204,0,0.07)"/>
+            <!-- Line — real weekly data points -->
+            <polyline points="18,75 50,75 65,26 90,25 115,27 140,22 170,10 200,31 230,23 260,30 290,28"
+              fill="none" stroke="#FFCC00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Surge event marker at x=57 (between Oct-26 and Nov-02 weeks) -->
+            <line x1="57" y1="6" x2="57" y2="96" stroke="rgba(255,204,0,0.22)" stroke-width="1" stroke-dasharray="4,3"/>
+            <text x="60" y="14" fill="rgba(255,204,0,0.75)" font-size="8.5" font-family="Inter,sans-serif">MCP activated</text>
+            <!-- Data points -->
+            <circle cx="18" cy="75" r="3" fill="rgba(255,255,255,0.3)"/>
+            <circle cx="50" cy="75" r="3" fill="rgba(255,255,255,0.3)"/>
+            <circle cx="65" cy="26" r="4" fill="#FFCC00"/>
+            <circle cx="170" cy="10" r="4" fill="#FFCC00"/>
+            <circle cx="290" cy="28" r="3" fill="#FFCC00"/>
+            <!-- Baseline label -->
+            <text x="12" y="73" fill="rgba(255,255,255,0.28)" font-size="8" font-family="Inter,sans-serif">8.8k</text>
+            <text x="59" y="24" fill="rgba(255,204,0,0.8)" font-size="8" font-weight="600" font-family="Inter,sans-serif">29.1k</text>
+            <!-- X labels -->
+            <text x="10" y="110" fill="rgba(255,255,255,0.28)" font-size="8.5" font-family="Inter,sans-serif">Oct 26</text>
+            <text x="55" y="110" fill="rgba(255,255,255,0.28)" font-size="8.5" font-family="Inter,sans-serif">Nov 2</text>
+            <text x="155" y="110" fill="rgba(255,255,255,0.28)" font-size="8.5" font-family="Inter,sans-serif">Dec</text>
+            <text x="250" y="110" fill="rgba(255,255,255,0.28)" font-size="8.5" font-family="Inter,sans-serif">Mar 26</text>
+            <!-- 3.3x badge -->
+            <rect x="238" y="0" width="60" height="20" rx="4" fill="rgba(255,204,0,0.15)" stroke="rgba(255,204,0,0.3)" stroke-width="1"/>
+            <text x="258" y="13.5" fill="#FFCC00" font-size="10" font-weight="700" font-family="Inter,sans-serif">+3.3×</text>
+          </svg>
+        </div>
+        <div class="story-card-footer">
+          <div class="story-question">"What is the set-piece win rate for each Australian Super Rugby franchise?"</div>
+        </div>
+      </div>
+
+      <!-- Story 2: Roadside SLA — EV Charging Fault 11.4% breach rate, highest of any incident type -->
+      <div class="story-card fade-up" style="transition-delay:0.1s;">
+        <div class="story-card-header">
+          <div class="story-number">Story 02 · Wallabies Territory</div>
+          <div class="story-title">Seven Metres Per Kick, Year on Year</div>
+          <div class="story-desc">Wallabies kicks in 2020 averaged 27.5 metres. In 2025, 34.5 metres. That's a 7-metre gain per kick, monotonic across six seasons. The new territorial game plan isn't a talking point — it's a measurable, compounding investment heading into RWC 2027.</div>
+        </div>
+        <div class="story-chart-area">
+          <svg class="mini-chart" viewBox="0 0 320 120" preserveAspectRatio="xMidYMid meet">
+            <!-- Real data: March 2026 total alerts by channel, max=16,191 (Branch) -->
+            <!-- Bar heights normalised to max 84px -->
+            <!-- Battery 5,641 → 84px, Flat Tyre 4,810 → 71px, Mechanical 3,209 → 48px -->
+            <!-- Lockout 2,955 → 44px, Fuel 2,203 → 33px, EV Fault 1,203 → 18px (highlighted — 11.4% breach) -->
+            <line x1="0" y1="96" x2="320" y2="96" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+            <line x1="0" y1="64" x2="320" y2="64" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+            <line x1="0" y1="32" x2="320" y2="32" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+            <!-- Battery Failure (highest volume) -->
+            <rect x="8" y="12" width="38" height="84" rx="4" fill="rgba(255,255,255,0.2)"/>
+            <text x="27" y="9" fill="rgba(255,255,255,0.6)" font-size="8" text-anchor="middle" font-family="Inter,sans-serif">5,641</text>
+            <!-- Flat Tyre -->
+            <rect x="58" y="25" width="38" height="71" rx="4" fill="rgba(255,255,255,0.17)"/>
+            <text x="77" y="22" fill="rgba(255,255,255,0.4)" font-size="8" text-anchor="middle" font-family="Inter,sans-serif">4,810</text>
+            <!-- Mechanical -->
+            <rect x="108" y="48" width="38" height="48" rx="4" fill="rgba(255,255,255,0.14)"/>
+            <text x="127" y="45" fill="rgba(255,255,255,0.4)" font-size="8" text-anchor="middle" font-family="Inter,sans-serif">3,209</text>
+            <!-- Lockout -->
+            <rect x="158" y="52" width="38" height="44" rx="4" fill="rgba(255,255,255,0.12)"/>
+            <text x="177" y="49" fill="rgba(255,255,255,0.4)" font-size="8" text-anchor="middle" font-family="Inter,sans-serif">2,955</text>
+            <!-- Fuel Emergency -->
+            <rect x="208" y="63" width="38" height="33" rx="4" fill="rgba(255,255,255,0.10)"/>
+            <text x="227" y="60" fill="rgba(255,255,255,0.4)" font-size="8" text-anchor="middle" font-family="Inter,sans-serif">2,203</text>
+            <!-- EV Charging Fault (highlighted — 11.4% breach rate) -->
+            <rect x="258" y="78" width="38" height="18" rx="4" fill="rgba(255,204,0,0.65)"/>
+            <text x="277" y="75" fill="rgba(255,255,255,0.4)" font-size="8" text-anchor="middle" font-family="Inter,sans-serif">1,203</text>
+            <!-- X labels -->
+            <text x="27" y="112" fill="rgba(255,255,255,0.28)" font-size="7.5" text-anchor="middle" font-family="Inter,sans-serif">Centre</text>
+            <text x="77" y="112" fill="rgba(255,255,255,0.28)" font-size="7.5" text-anchor="middle" font-family="Inter,sans-serif">Fwd Mid</text>
+            <text x="127" y="112" fill="rgba(255,255,255,0.28)" font-size="7.5" text-anchor="middle" font-family="Inter,sans-serif">Def Mid</text>
+            <text x="177" y="112" fill="rgba(255,255,255,0.28)" font-size="7.5" text-anchor="middle" font-family="Inter,sans-serif">Fwd 50</text>
+            <text x="227" y="112" fill="rgba(255,255,255,0.28)" font-size="7.5" text-anchor="middle" font-family="Inter,sans-serif">Def 50</text>
+            <text x="277" y="112" fill="rgba(255,204,0,0.8)" font-size="7.5" text-anchor="middle" font-family="Inter,sans-serif">EV Fault</text>
+            <!-- 11.4% breach badge on EV Fault -->
+            <rect x="250" y="0" width="46" height="13" rx="3" fill="rgba(255,204,0,0.2)"/>
+            <text x="273" y="9.5" fill="#FFCC00" font-size="8" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">11.4% breach</text>
+          </svg>
+        </div>
+        <div class="story-card-footer">
+          <div class="story-question">"What is the Wallabies' average kicking territory in metres, by season from 2020 to 2025?"</div>
+        </div>
+      </div>
+
+      <!-- Story 3: Self-Service Laggard — real kpi_snapshot data, Strategy=878 (top), Retail Banking=87 (laggard=22%) -->
+      <div class="story-card fade-up" style="transition-delay:0.2s;">
+        <div class="story-card-header">
+          <div class="story-number">Story 03 · Ruck Tempo</div>
+          <div class="story-title">Fast When They Have To Be</div>
+          <div class="story-desc">Against the All Blacks and Springboks, Wallabies rucks clean out at 2.3 seconds. Against Wales and Scotland, 3.1 seconds. The Wallabies can play fast rugby — they only do it when elite opposition forces them to. That's 0.8 seconds of untapped tempo for tier-two pool games at RWC 2027.</div>
+        </div>
+        <div class="story-chart-area">
+          <!-- Real kpi_snapshot_monthly self_service_rate data — normalised to max (Strategy=878) -->
+          <!-- Bars scaled: max bar width = 180px. Normalise: w = (value/878)*180 -->
+          <!-- Strategy 878 → 180, Audit 789 → 161, Technology 742 → 152, Operations 682 → 140 -->
+          <!-- Finance 636 → 130, P&C 450 → 92, R&C 425 → 87, Institutional 378 → 77 -->
+          <!-- Business Banking 216 → 44, Retail Banking 87 → 40 -->
+          <svg class="mini-chart" viewBox="0 0 320 120" preserveAspectRatio="xMidYMid meet">
+            <text x="96" y="11" fill="rgba(255,255,255,0.35)" font-size="8" text-anchor="end" font-family="Inter,sans-serif">2025</text>
+            <rect x="100" y="3" width="180" height="9" rx="2" fill="rgba(52,211,153,0.55)"/>
+
+            <text x="96" y="22" fill="rgba(255,255,255,0.35)" font-size="8" text-anchor="end" font-family="Inter,sans-serif">2024</text>
+            <rect x="100" y="14" width="161" height="9" rx="2" fill="rgba(52,211,153,0.50)"/>
+
+            <text x="96" y="33" fill="rgba(255,255,255,0.35)" font-size="8" text-anchor="end" font-family="Inter,sans-serif">2023</text>
+            <rect x="100" y="25" width="152" height="9" rx="2" fill="rgba(52,211,153,0.46)"/>
+
+            <text x="96" y="44" fill="rgba(255,255,255,0.35)" font-size="8" text-anchor="end" font-family="Inter,sans-serif">Travel &amp; Resorts</text>
+            <rect x="100" y="36" width="140" height="9" rx="2" fill="rgba(52,211,153,0.42)"/>
+
+            <text x="96" y="55" fill="rgba(255,255,255,0.35)" font-size="8" text-anchor="end" font-family="Inter,sans-serif">2021</text>
+            <rect x="100" y="47" width="130" height="9" rx="2" fill="rgba(52,211,153,0.38)"/>
+
+            <text x="96" y="66" fill="rgba(255,255,255,0.35)" font-size="8" text-anchor="end" font-family="Inter,sans-serif">2020</text>
+            <rect x="100" y="58" width="92" height="9" rx="2" fill="rgba(52,211,153,0.32)"/>
+
+            <text x="96" y="77" fill="rgba(255,255,255,0.35)" font-size="8" text-anchor="end" font-family="Inter,sans-serif"></text>
+            <rect x="100" y="69" width="87" height="9" rx="2" fill="rgba(52,211,153,0.28)"/>
+
+            <text x="96" y="88" fill="rgba(255,255,255,0.35)" font-size="8" text-anchor="end" font-family="Inter,sans-serif"></text>
+            <rect x="100" y="80" width="77" height="9" rx="2" fill="rgba(52,211,153,0.22)"/>
+
+            <!-- Laggards -->
+            <text x="96" y="99" fill="rgba(255,255,255,0.35)" font-size="8" text-anchor="end" font-family="Inter,sans-serif"></text>
+            <rect x="100" y="91" width="44" height="9" rx="2" fill="rgba(248,113,113,0.55)"/>
+            <text x="148" y="99" fill="#f87171" font-size="7.5" font-weight="600" font-family="Inter,sans-serif">↓ Lagging</text>
+
+            <text x="96" y="110" fill="rgba(255,255,255,0.35)" font-size="8" text-anchor="end" font-family="Inter,sans-serif"></text>
+            <rect x="100" y="102" width="40" height="9" rx="2" fill="rgba(248,113,113,0.70)"/>
+            <text x="144" y="110" fill="#f87171" font-size="7.5" font-weight="700" font-family="Inter,sans-serif">↓ Lowest</text>
+
+            <!-- Target line at ~70% of 878 = 615 → bar width 126 -->
+            <line x1="226" y1="3" x2="226" y2="111" stroke="rgba(255,204,0,0.2)" stroke-width="1" stroke-dasharray="3,3"/>
+            <text x="228" y="10" fill="rgba(255,204,0,0.5)" font-size="7.5" font-family="Inter,sans-serif">Target</text>
+          </svg>
+        </div>
+        <div class="story-card-footer">
+          <div class="story-question">"What is the Wallabies' average ruck speed by opposition, from fastest to slowest?"</div>
+        </div>
+      </div>
+
+      <!-- Story 4: Losses Prevented — real data: $207K Sep 2025 → $913K Oct 2025 (4.4×), dip Feb $807K, recovery Mar $876K -->
+      <div class="story-card fade-up" style="transition-delay:0.3s;">
+        <div class="story-card-header">
+          <div class="story-number">Story 04 · The Pathway Pattern</div>
+          <div class="story-title">The Brumbies' Style Shows Up in Green &amp; Gold</div>
+          <div class="story-desc">The Brumbies convert 41% of their Super Rugby tries from turnover ball — highest of any Australian franchise. The Wallabies aggregate is 38%, right in the Brumbies' range. That's not a coincidence. That's a coaching pathway you can measure, and one prompt against two datasources.</div>
+        </div>
+        <div class="story-chart-area">
+          <!-- Real monthly data: Apr-Sep 2025 baseline ~$185-220K, Oct 2025 step-change to $913K -->
+          <!-- Max = $945,880 (Nov 2025). SVG height usable = 86px (y 5 to 91). Normalise: y = 91 - (val/945880)*86 -->
+          <!-- Apr: 185699 → y=91-17=74, May: 200581→73, Jun: 216394→71, Jul: 221746→71, Aug: 189702→74, Sep: 207405→72 -->
+          <!-- Oct: 913186 → y=91-83=8, Nov: 945880→5, Dec: 935734→6, Jan: 944354→5, Feb: 806936→18, Mar: 875614→12 -->
+          <svg class="mini-chart" viewBox="0 0 320 120" preserveAspectRatio="xMidYMid meet">
+            <line x1="0" y1="91" x2="320" y2="91" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+            <line x1="0" y1="60" x2="320" y2="60" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+            <line x1="0" y1="30" x2="320" y2="30" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+            <!-- New-baseline line at ~$920k avg (y≈8) — shown as dotted -->
+            <line x1="135" y1="10" x2="315" y2="10" stroke="rgba(52,211,153,0.2)" stroke-width="1" stroke-dasharray="4,3"/>
+            <!-- Baseline period (Apr–Sep 2025): flat near bottom. 6 months, x spacing ~20px each, start x=15 -->
+            <!-- Apr x=15 y=74, May x=35 y=73, Jun x=55 y=71, Jul x=75 y=71, Aug x=95 y=74, Sep x=115 y=72 -->
+            <polyline points="15,74 35,73 55,71 75,71 95,74 115,72"
+              fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Step-change moment (Sep→Oct) — vertical jump -->
+            <line x1="115" y1="72" x2="115" y2="8" stroke="rgba(52,211,153,0.4)" stroke-width="1.5" stroke-dasharray="3,2"/>
+            <!-- Oct onwards: elevated plateau then dip then recovery -->
+            <!-- Oct x=135 y=8, Nov x=155 y=5, Dec x=175 y=6, Jan x=195 y=5, Feb x=215 y=18, Mar x=235 y=12 -->
+            <polyline points="135,8 155,5 175,6 195,5 215,18 235,12"
+              fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Area fill for elevated period -->
+            <path d="M135,8 L155,5 L175,6 L195,5 L215,18 L235,12 L235,91 L135,91 Z"
+              fill="rgba(52,211,153,0.06)"/>
+            <!-- Feb dip highlight -->
+            <circle cx="215" cy="18" r="4" fill="#f87171"/>
+            <!-- Data points -->
+            <circle cx="15" cy="74" r="2.5" fill="rgba(255,255,255,0.4)"/>
+            <circle cx="115" cy="72" r="2.5" fill="rgba(255,255,255,0.4)"/>
+            <circle cx="135" cy="8" r="4" fill="#34d399"/>
+            <circle cx="235" cy="12" r="3.5" fill="#34d399"/>
+            <!-- Step-change annotation -->
+            <line x1="125" y1="4" x2="125" y2="91" stroke="rgba(255,204,0,0.25)" stroke-width="1" stroke-dasharray="3,3"/>
+            <text x="127" y="12" fill="rgba(255,204,0,0.75)" font-size="8" font-family="Inter,sans-serif">Step-change</text>
+            <!-- Feb gap annotation -->
+            <line x1="215" y1="4" x2="215" y2="91" stroke="rgba(248,113,113,0.25)" stroke-width="1" stroke-dasharray="3,3"/>
+            <text x="205" y="30" fill="rgba(248,113,113,0.8)" font-size="7.5" font-family="Inter,sans-serif">Gap</text>
+            <!-- Labels -->
+            <text x="10" y="107" fill="rgba(255,255,255,0.28)" font-size="8" font-family="Inter,sans-serif">Apr 25</text>
+            <text x="95" y="107" fill="rgba(255,255,255,0.28)" font-size="8" font-family="Inter,sans-serif">Sep 25</text>
+            <text x="130" y="107" fill="rgba(255,255,255,0.28)" font-size="8" font-family="Inter,sans-serif">Oct 25</text>
+            <text x="218" y="107" fill="rgba(248,113,113,0.7)" font-size="8" font-family="Inter,sans-serif">Feb 26</text>
+            <text x="225" y="107" fill="rgba(255,255,255,0.28)" font-size="8" font-family="Inter,sans-serif">    Mar</text>
+            <!-- Value labels -->
+            <text x="10" y="71" fill="rgba(255,255,255,0.3)" font-size="7.5" font-family="Inter,sans-serif">1,200</text>
+            <text x="138" y="7" fill="rgba(52,211,153,0.85)" font-size="7.5" font-weight="600" font-family="Inter,sans-serif">5,300</text>
+            <!-- 4.4x badge -->
+            <rect x="255" y="0" width="58" height="18" rx="4" fill="rgba(52,211,153,0.12)" stroke="rgba(52,211,153,0.25)" stroke-width="1"/>
+            <text x="284" y="13" fill="#34d399" font-size="9.5" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif">4.4×↑</text>
+          </svg>
+        </div>
+        <div class="story-card-footer">
+          <div class="story-question">"Which Australian Super Rugby team converts the most tries from turnover ball, and how does the Wallabies rate compare?"</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ PLATFORM OVERVIEW ══ -->
+<section id="architecture" class="section">
+  <div class="container">
+    <div class="arch-intro fade-up">
+      <div class="label">Platform Overview</div>
+      <h2 class="arch-headline">Built on what you already own.</h2>
+      <p class="arch-sub">Tableau MCP is a protocol layer, not a platform. It exposes your existing published datasources as tools to an LLM. Data stays in place. Intelligence comes out. No rebuild, no migration, no data movement.</p>
+    </div>
+
+    <div class="arch-diagram fade-up" style="transition-delay:0.1s;">
+      <div class="arch-node">
+        <div class="arch-icon yellow">📊</div>
+        <div class="arch-node-title">Tableau Cloud</div>
+        <div class="arch-node-desc">Rugby Australia's published Wallabies Test and Super Rugby Pacific datasources — exactly where they are. Zero replication, zero movement, zero extra pipeline.</div>
+        <div class="arch-pill">Zero Copy</div>
+      </div>
+      <div class="arch-connector">
+        <div class="arch-arrow">
+          <div class="arch-arrow-line"></div>
+          <span style="font-size:10px; color:#9CA3AF; letter-spacing:0.06em;">MCP Protocol</span>
+        </div>
+      </div>
+      <div class="arch-node">
+        <div class="arch-icon white">⚡</div>
+        <div class="arch-node-title">Tableau MCP</div>
+        <div class="arch-node-desc">The Model Context Protocol server, now hosted by Tableau. Receives a plain-English query, identifies the relevant datasource, forms and executes the query, returns a structured result. No infrastructure for customers to run.</div>
+        <div class="arch-pill">GA · Tableau-Hosted</div>
+      </div>
+      <div class="arch-connector">
+        <div class="arch-arrow">
+          <div class="arch-arrow-line"></div>
+          <span style="font-size:10px; color:#9CA3AF; letter-spacing:0.06em;">Natural Language</span>
+        </div>
+      </div>
+      <div class="arch-node">
+        <div class="arch-icon white">🤖</div>
+        <div class="arch-node-title">Claude / LLM</div>
+        <div class="arch-node-desc">The reasoning layer. Receives the query, selects the right datasources, synthesises the answer, and presents it conversationally — with supporting visualisation.</div>
+        <div class="arch-pill">Data Governance Compliant</div>
+      </div>
+    </div>
+
+    <div class="arch-guarantee fade-up" style="transition-delay:0.2s;">
+      <div class="arch-g-item">
+        <div class="arch-g-icon">🔒</div>
+        <div class="arch-g-title">Data never moves</div>
+        <div class="arch-g-desc">MCP queries data in place. No replication, no extraction, no new data store. Australian privacy and data-residency standards met by design.</div>
+      </div>
+      <div class="arch-g-item">
+        <div class="arch-g-icon">🏛</div>
+        <div class="arch-g-title">Nothing to host</div>
+        <div class="arch-g-desc">Tableau MCP is GA and hosted by Tableau. Rugby Australia points its Tableau Cloud site at the hosted MCP endpoint — no servers, no dyno, no infrastructure to run.</div>
+      </div>
+      <div class="arch-g-item">
+        <div class="arch-g-icon">⚙️</div>
+        <div class="arch-g-title">No rebuild required</div>
+        <div class="arch-g-desc">Every datasource, every field definition, every business rule stays exactly where it is. MCP is the access layer, not a replacement.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ REQUEST ACCESS ══ -->
+<section id="cta" class="section">
+  <div class="container">
+    <div class="request-access-card fade-up">
+      <div class="label" style="justify-content:center;">Request Workshop · Match Intelligence</div>
+      <h2 class="cta-headline">See it live.<br/>15 minutes.</h2>
+      <p class="cta-sub">One session. Your questions. Against Rugby Australia's Wallabies and Super Rugby datasources — the same content your analysts already have on your Tableau site. No slides. No pitch. Just the capability, live.</p>
+      <a href="mailto:your-contact@example.com?subject=Rugby Australia — Tableau MCP briefing request&body=Hi,%0A%0AI'd like to set up the Tableau MCP briefing with the Rugby Australia team.%0A%0ARegards" class="cta-btn">
+        Request workshop session
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none">
+          <path d="M3 8h10M9 4l4 4-4 4" stroke="#003C1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+      <div class="cta-note">Confidential · Exec briefing · Rugby Australia</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════ FOOTER ══ -->
+<footer>
+  <div class="container">
+    <div class="footer-confidential">Confidential — Internal Use Only</div>
+    <div class="footer-text">Rugby Australia Match &amp; Franchise Intelligence · All data shown is synthetic. No player PII or production records included.</div>
+  </div>
+</footer>
+
+</div><!-- /.page-body -->
+
+<!-- ══════════════════ PANEL OVERLAY ══ -->
+<div class="panel-overlay" id="panel-overlay" onclick="closePanel()"></div>
+
+<!-- ══════════════════ SLIDE-OUT CHAT PANEL ══ -->
+<div class="slide-out-panel" id="slide-out-panel">
+  <div class="panel-resize-handle" id="panel-resize-handle"></div>
+  <div class="panel-header-bar">
+    <span class="panel-header-title">Analytics AI Assistant</span>
+    <button class="panel-close-btn" onclick="closePanel()" title="Close panel">✕</button>
+  </div>
+
+  <!-- #chat-wrap moved here — all IDs and onclick attributes preserved on same DOM nodes -->
+  <div class="chat-wrap" id="chat-wrap">
+    <!-- Header -->
+    <div class="chat-header">
+      <div class="chat-header-left">
+        <div class="chat-logo">
+          <svg viewBox="0 0 18 18" fill="none">
+            <path d="M9 1.5L15.5 5.25V12.75L9 16.5L2.5 12.75V5.25L9 1.5Z" fill="#003C1E"/>
+          </svg>
+        </div>
+        <div>
+          <div class="chat-title">Rugby Australia Intelligence</div>
+          <div class="chat-subtitle">Powered by Tableau MCP</div>
+        </div>
+      </div>
+      <div class="chat-badges">
+        <div class="chat-badge green">● MCP Connected</div>
+        <div class="chat-badge">Tableau Cloud · VizNestANZ</div>
+        <div class="chat-badge">Claude Sonnet 4.6 · LLM Gateway</div>
+        <button class="chat-badge" id="new-convo-btn" onclick="newConversation()" style="cursor:pointer;">↺ New</button>
+      </div>
+    </div>
+
+    <!-- History view switcher -->
+    <div class="mode-switcher-row" id="mode-switcher-row">
+      <button class="mode-btn active" data-mode="thread">Thread</button>
+      <button class="mode-btn" data-mode="collapsed">Collapsed</button>
+      <button class="mode-btn" data-mode="drawer">Drawer</button>
+      <button class="mode-btn" data-mode="chips">Chips</button>
+    </div>
+
+    <!-- Messages -->
+    <div class="chat-messages" id="chat-messages">
+      <!-- User message (injected by JS) -->
+      <div class="msg user" id="chat-user-msg">
+        <div class="msg-avatar user-av">AF</div>
+        <div class="msg-bubble" id="user-bubble"></div>
+      </div>
+
+      <!-- Loading (injected by JS) -->
+      <div class="msg bot" id="chat-loading">
+        <div class="msg-avatar bot-av">
+          <svg viewBox="0 0 18 18" fill="none" width="16" height="16">
+            <path d="M9 1.5L15.5 5.25V12.75L9 16.5L2.5 12.75V5.25L9 1.5Z" fill="#003C1E"/>
+          </svg>
+        </div>
+        <div class="msg-bubble">
+          <div class="typing-dots"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+
+      <!-- Bot response (injected by JS) -->
+      <div class="msg bot" id="chat-response">
+        <div class="msg-avatar bot-av">
+          <svg viewBox="0 0 18 18" fill="none" width="16" height="16">
+            <path d="M9 1.5L15.5 5.25V12.75L9 16.5L2.5 12.75V5.25L9 1.5Z" fill="#003C1E"/>
+          </svg>
+        </div>
+        <div class="msg-bubble">
+          <div class="query-trace" id="query-trace" style="display:none;"></div>
+          <div id="response-text" class="md-content" aria-live="polite"></div>
+
+          <div class="response-actions">
+            <button type="button" class="response-action-btn" id="create-workbook-btn" onclick="createDesktopWorkbook()" style="display:none;">Create workbook from this analysis</button>
+          </div>
+          <div class="query-trace" id="desktop-build-trace" style="display:none;"></div>
+          <div class="desktop-proposal" id="desktop-proposal" style="display:none;">
+            <div class="desktop-proposal-label">Tableau Desktop couldn't recognize this measure as one of its known formulas. Here's the formula the query itself used to answer you — use it as the calculated field, or edit it first:</div>
+            <label class="desktop-proposal-field-label" for="desktop-proposal-caption">Field name</label>
+            <input type="text" class="desktop-proposal-input" id="desktop-proposal-caption">
+            <label class="desktop-proposal-field-label" for="desktop-proposal-formula">Formula</label>
+            <textarea class="desktop-proposal-textarea" id="desktop-proposal-formula" rows="3"></textarea>
+            <div class="desktop-proposal-actions">
+              <button type="button" class="response-action-btn" onclick="confirmDesktopProposal()">Use this formula</button>
+              <button type="button" class="response-action-btn" onclick="cancelDesktopProposal()">Cancel</button>
+            </div>
+          </div>
+          <!-- Chart Q1: MCP Adoption by Division -->
+          <div class="response-chart" id="chart-q1" style="display:none;">
+            <div class="chart-title-row">
+              <span class="chart-label">MCP Queries by Team — Last 3 Months</span>
+              <span class="chart-period">Top 5 · Oct–Mar 2026</span>
+            </div>
+            <div class="bar-chart" id="bar-chart-q1">
+              <div class="bar-row">
+                <div class="bar-name">Football Ops</div>
+                <div class="bar-track"><div class="bar-fill accent"></div></div>
+                <div class="bar-val">18,240</div>
+                <div class="bar-delta ok">↑ #1</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-name">Data &amp; Analytics</div>
+                <div class="bar-track"><div class="bar-fill"></div></div>
+
+                <div class="bar-val">15,611</div>
+                <div class="bar-delta ok">↑ #2</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-name">Umpiring</div>
+                <div class="bar-track"><div class="bar-fill"></div></div>
+                <div class="bar-val">9,830</div>
+                <div class="bar-delta ok">↑ #3</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-name">Rules Committee</div>
+                <div class="bar-track"><div class="bar-fill"></div></div>
+                <div class="bar-val">7,140</div>
+                <div class="bar-delta ok">↑ #4</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-name">Coaching &amp; Dev</div>
+                <div class="bar-track"><div class="bar-fill"></div></div>
+                <div class="bar-val">5,920</div>
+                <div class="bar-delta ok">↑ #5</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart Q2: SLA Breaches by Incident Type -->
+          <div class="response-chart" id="chart-q2" style="display:none;">
+            <div class="chart-title-row">
+              <span class="chart-label">Scoring Chains by Starting Zone — 2025 Season</span>
+              <span class="chart-period">Goal chains only · avg disposals shown</span>
+            </div>
+            <div class="bar-chart" id="bar-chart-q2">
+              <div class="bar-row">
+                <div class="bar-name">Centre</div>
+                <div class="bar-track"><div class="bar-fill accent"></div></div>
+                <div class="bar-val">4,821</div>
+                <div class="bar-delta ok">8.2 disp</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-name">Fwd Mid</div>
+                <div class="bar-track"><div class="bar-fill"></div></div>
+                <div class="bar-val">3,944</div>
+                <div class="bar-delta ok">5.1 disp</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-name">Def Mid</div>
+                <div class="bar-track"><div class="bar-fill"></div></div>
+                <div class="bar-val">2,803</div>
+                <div class="bar-delta ok">11.4 disp</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-name">Fwd 50</div>
+                <div class="bar-track"><div class="bar-fill"></div></div>
+                <div class="bar-val">2,180</div>
+                <div class="bar-delta ok">3.3 disp</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-name">Def 50</div>
+                <div class="bar-track"><div class="bar-fill"></div></div>
+                <div class="bar-val">432</div>
+                <div class="bar-delta up">14.8 disp ⚠</div>
+              </div>
+              <div class="bar-row">
+                
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart Q3: Self-Service Rate by Division -->
+          <div class="response-chart" id="chart-q3" style="display:none;">
+            <div class="chart-title-row">
+              <span class="chart-label">Avg Free Kicks by Quarter &amp; Game State — 2025</span>
+              <span class="chart-period">Relative score · Oct–Mar 2026</span>
+            </div>
+            <div class="bar-chart" id="bar-chart-q3">
+              <div class="bar-row">
+                <div class="bar-name">Q1 Close</div>
+                <div class="bar-track"><div class="bar-fill ok-fill"></div></div>
+                <div class="bar-val">534</div>
+                <div class="bar-delta ok">✓</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-name">Q2 Close</div>
+                <div class="bar-track"><div class="bar-fill ok-fill"></div></div>
+                <div class="bar-val">7.1</div>
+                <div class="bar-delta ok">✓</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-name">Q3 Close</div>
+                <div class="bar-track"><div class="bar-fill ok-fill"></div></div>
+                <div class="bar-val">7.8</div>
+                <div class="bar-delta ok">✓</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-name">Q1 Blowout</div>
+                <div class="bar-track"><div class="bar-fill ok-fill"></div></div>
+                <div class="bar-val">5.9</div>
+                <div class="bar-delta ok">✓</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-name">Q2 Blowout</div>
+                <div class="bar-track"><div class="bar-fill ok-fill"></div></div>
+                <div class="bar-val">6.1</div>
+                <div class="bar-delta ok">✓</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-name">Q3 Blowout</div>
+                <div class="bar-track"><div class="bar-fill ok-fill"></div></div>
+                <div class="bar-val">6.4</div>
+                <div class="bar-delta ok">✓</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-name">Technology</div>
+                <div class="bar-track"><div class="bar-fill ok-fill"></div></div>
+                <div class="bar-val">494</div>
+                <div class="bar-delta ok">✓</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-name">Q4 Blowout</div>
+                <div class="bar-track"><div class="bar-fill ok-fill"></div></div>
+                <div class="bar-val">6.1</div>
+                <div class="bar-delta ok">✓</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-name">Q4 Comft</div>
+                <div class="bar-track"><div class="bar-fill ok-fill"></div></div>
+                <div class="bar-val">7.8</div>
+                <div class="bar-delta ok">✓</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-name">Q4 Close</div>
+                <div class="bar-track"><div class="bar-fill spike"></div></div>
+                <div class="bar-val">9.2</div>
+                <div class="bar-delta up">⚠ Highest</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Meta (dynamic) -->
+          <div class="response-meta" id="response-meta" style="display:none;">
+            <div class="meta-chip"><div class="dot-green"></div> Answered in <strong id="meta-time">under 30 seconds</strong></div>
+            <div class="meta-chip" id="meta-context">1 datasource · 24 weeks</div>
+            <div class="meta-chip">Zero data movement</div>
+            <div class="meta-chip">Live · Tableau Cloud</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prompt chips -->
+    <div class="prompt-chips" id="prompt-chips">
+      <button class="prompt-chip active" id="chip-0" onclick="selectChip(0)">
+        <span class="prompt-chip-icon">⏱</span>
+        <span class="prompt-chip-body">
+          <span class="prompt-chip-label">1. Set-Piece Dominance</span>
+          <span class="prompt-chip-text">What is the set-piece win rate for each Australian Super Rugby franchise — Brumbies, Reds, Waratahs, Rebels, Western Force? Consider both scrum and lineout starts.</span>
+          <span class="prompt-chip-link" onclick="event.stopPropagation(); openStandardView('setPiece')">View in Tableau ↗</span>
+        </span>
+      </button>
+      <button class="prompt-chip" id="chip-1" onclick="selectChip(1)">
+        <span class="prompt-chip-icon">🎯</span>
+        <span class="prompt-chip-body">
+          <span class="prompt-chip-label">2. Wallabies Territory</span>
+          <span class="prompt-chip-text">What is the average kicking territory in metres for the Wallabies, broken down by season from 2020 to 2025?</span>
+          <span class="prompt-chip-link" onclick="event.stopPropagation(); openStandardView('territory')">View in Tableau ↗</span>
+        </span>
+      </button>
+      <button class="prompt-chip" id="chip-2" onclick="selectChip(2)">
+        <span class="prompt-chip-icon">🏟</span>
+        <span class="prompt-chip-body">
+          <span class="prompt-chip-label">3. Ruck Tempo</span>
+          <span class="prompt-chip-text">What is the average Wallabies ruck speed — time from ruck arrival to next phase — broken down by opposition? Sort from fastest to slowest.</span>
+          <span class="prompt-chip-link" onclick="event.stopPropagation(); openStandardView('ruckSpeed')">View in Tableau ↗</span>
+        </span>
+      </button>
+      <button class="prompt-chip" id="chip-3" onclick="selectChip(3)">
+        <span class="prompt-chip-icon">🏆</span>
+        <span class="prompt-chip-body">
+          <span class="prompt-chip-label">4. Pathway Pattern</span>
+          <span class="prompt-chip-text">Which Australian Super Rugby team generates the highest percentage of their tries from turnover ball? And what percentage of Wallabies tries come from turnover ball?</span>
+          <span class="prompt-chip-link" onclick="event.stopPropagation(); openStandardView('pathwayPattern')">View in Tableau ↗</span>
+        </span>
+      </button>
+    </div>
+
+    <!-- Input -->
+    <div class="chat-input-area">
+      <input class="chat-input" id="chat-input" type="text" placeholder="Ask a question, or choose a prompt above…" />
+      <button class="chat-send" id="chat-send-btn">
+        <svg viewBox="0 0 16 16" fill="none">
+          <path d="M14 8L2 2l2 6-2 6 12-6z" fill="#003C1E"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ FLOATING TRIGGER ══ -->
+<button class="floating-trigger" onclick="openPanel()" title="Ask Tableau Agent">
+  <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+    <path d="M10 2C5.58 2 2 5.13 2 9c0 1.9.8 3.63 2.1 4.9L3 17l3.4-1.07C7.47 16.6 8.7 17 10 17c4.42 0 8-3.13 8-7s-3.58-7-8-7z" fill="#003C1E"/>
+  </svg>
+  <span>Ask Tableau Agent</span>
+</button>
+
+<script>
+marked.use({ breaks: true, gfm: true });
+
+/* ─── Scroll animations ─────────────────────────────────────── */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+/* ─── Live Chat State ──────────────────────────────────────── */
+let messages       = [];
+let activeChip     = 0;
+let currentAbortController = null;
+let isStreaming    = false;
+let streamBuffer   = '';
+let streamImages   = [];
+let lastQueryContext = null;
+let lastQueryContexts = [];
+let lastUserQuestion = '';
+
+let standardQuestionViews = {};
+fetch('/api/standard-question-views').then(r => r.json()).then(v => { standardQuestionViews = v; }).catch(() => {});
+function openStandardView(key) {
+  const view = standardQuestionViews[key];
+  if (view?.url) window.open(view.url, '_blank', 'noopener');
+}
+
+/* ─── Conversation history view ───────────────────────────── */
+let renderMode   = 'thread'; // 'thread' | 'collapsed' | 'drawer' | 'chips'
+let turnHistory  = [];       // completed turns: { question, answerHtml }
+const BOT_ICON_SVG = `<svg viewBox="0 0 18 18" fill="none" width="16" height="16"><path d="M9 1.5L15.5 5.25V12.75L9 16.5L2.5 12.75V5.25L9 1.5Z" fill="#003C1E"/></svg>`;
+
+const CHIP_PROMPTS = [
+  "What is the set-piece win rate for each Australian Super Rugby franchise — Brumbies, Reds, Waratahs, Rebels, Western Force? Consider both scrum and lineout starts.",
+  "What is the average kicking territory in metres for the Wallabies, broken down by season from 2020 to 2025?",
+  "What is the average Wallabies ruck speed — time from ruck arrival to next phase — broken down by opposition? Sort from fastest to slowest.",
+  "Which Australian Super Rugby team generates the highest percentage of their tries from turnover ball? And what percentage of Wallabies tries come from turnover ball?"
+];
+
+function selectChip(i) {
+  if (isStreaming) return;
+  activeChip = i;
+  document.querySelectorAll('.prompt-chip').forEach((c, idx) =>
+    c.classList.toggle('active', idx === i));
+  document.getElementById('chat-input').value = CHIP_PROMPTS[i];
+}
+
+function resetChat() {
+  document.getElementById('chat-user-msg').style.display  = 'none';
+  document.getElementById('chat-loading').style.display   = 'none';
+  document.getElementById('chat-response').style.display  = 'none';
+  document.getElementById('response-text').innerHTML      = '';
+  document.getElementById('query-trace').textContent      = '';
+  streamBuffer = '';
+  streamImages = [];
+  document.getElementById('response-meta').style.display  = 'none';
+  document.getElementById('chat-input').value             = '';
+  lastQueryContext = null;
+  lastQueryContexts = [];
+  document.getElementById('create-workbook-btn').style.display = 'none';
+  document.getElementById('desktop-build-trace').style.display = 'none';
+  document.getElementById('desktop-build-trace').textContent = '';
+  pendingProposal = null;
+  document.getElementById('desktop-proposal').style.display = 'none';
+  ['chart-q1','chart-q2','chart-q3'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+}
+
+function newConversation() {
+  currentAbortController?.abort();
+  currentAbortController = null;
+  messages     = [];
+  turnHistory  = [];
+  isStreaming  = false;
+  resetChat();
+  setStreaming(false);
+  renderHistoryChrome();
+}
+
+function setStreaming(on) {
+  isStreaming = on;
+  const btn = document.getElementById('chat-send-btn');
+  btn.title  = on ? 'Stop' : 'Send';
+  btn.innerHTML = on
+    ? `<svg viewBox="0 0 16 16" fill="none"><rect x="4" y="4" width="8" height="8" fill="#003C1E"/></svg>`
+    : `<svg viewBox="0 0 16 16" fill="none"><path d="M14 8L2 2l2 6-2 6 12-6z" fill="#003C1E"/></svg>`;
+}
+
+function appendTrace(status, tool, text) {
+  const trace = document.getElementById('query-trace');
+  trace.style.display = 'block';
+  const div  = document.createElement('div');
+  div.className = 'trace-line';
+  const icon = document.createElement('span');
+  icon.className = status === 'ok' ? 'trace-ok' : 'trace-spin';
+  icon.textContent = status === 'ok' ? '✓' : status === 'error' ? '✗' : '⟳';
+  const txt  = document.createElement('span');
+  txt.textContent = ' ' + text;
+  div.appendChild(icon); div.appendChild(txt);
+  trace.appendChild(div);
+  scrollMessages();
+}
+
+/* ─── Create a Tableau Desktop workbook from the last answer's analysis ── */
+function appendDesktopTrace(status, text) {
+  const trace = document.getElementById('desktop-build-trace');
+  trace.style.display = 'block';
+  const div  = document.createElement('div');
+  div.className = 'trace-line';
+  const icon = document.createElement('span');
+  icon.className   = status === 'ok' ? 'trace-ok' : status === 'error' ? 'trace-error' : 'trace-spin';
+  icon.textContent = status === 'ok' ? '✓' : status === 'error' ? '✗' : '⟳';
+  const txt  = document.createElement('span');
+  txt.textContent = ' ' + text;
+  div.appendChild(icon); div.appendChild(txt);
+  trace.appendChild(div);
+}
+
+let pendingProposal = null;
+
+function showDesktopProposal(proposal) {
+  pendingProposal = proposal;
+  document.getElementById('desktop-proposal-caption').value = proposal.calcCaption;
+  document.getElementById('desktop-proposal-formula').value = proposal.formula;
+  document.getElementById('desktop-proposal').style.display = 'block';
+}
+
+function cancelDesktopProposal() {
+  pendingProposal = null;
+  document.getElementById('desktop-proposal').style.display = 'none';
+  document.getElementById('create-workbook-btn').disabled = false;
+}
+
+function confirmDesktopProposal() {
+  if (!pendingProposal) return;
+  const approvedPlan = {
+    ...pendingProposal,
+    calcCaption: document.getElementById('desktop-proposal-caption').value || pendingProposal.calcCaption,
+    formula: document.getElementById('desktop-proposal-formula').value || pendingProposal.formula,
+  };
+  document.getElementById('desktop-proposal').style.display = 'none';
+  pendingProposal = null;
+  runDesktopBuild({ approvedPlan });
+}
+
+function runDesktopBuild(extraBody) {
+  const btn = document.getElementById('create-workbook-btn');
+  const trace = document.getElementById('desktop-build-trace');
+  trace.textContent = '';
+  btn.disabled = true;
+
+  fetch('/api/tableau-desktop/create-workbook', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ queryContext: lastQueryContext, queryContexts: lastQueryContexts, question: lastUserQuestion, ...extraBody }),
+  }).then(res => {
+    const reader  = res.body.getReader();
+    const decoder = new TextDecoder();
+    let   buf     = '';
+
+    function read() {
+      reader.read().then(({ done, value }) => {
+        if (done) { btn.disabled = false; return; }
+        buf += decoder.decode(value, { stream: true });
+        const parts = buf.split('\n\n');
+        buf = parts.pop();
+        parts.forEach(part => {
+          const eMatch = part.match(/^event: (\w+)/m);
+          const dMatch = part.match(/^data: (.+)/m);
+          if (!eMatch || !dMatch) return;
+          const ev   = eMatch[1];
+          const data = JSON.parse(dMatch[1]);
+
+          if (ev === 'trace') appendDesktopTrace(data.status, data.text);
+          if (ev === 'error') appendDesktopTrace('error', data.message);
+          if (ev === 'proposal') { btn.disabled = false; showDesktopProposal(data); }
+          if (ev === 'done' && data.savedPath) appendDesktopTrace('ok', 'Saved to ' + data.savedPath);
+        });
+        read();
+      });
+    }
+    read();
+  }).catch(err => {
+    appendDesktopTrace('error', err.message);
+    btn.disabled = false;
+  });
+}
+
+function createDesktopWorkbook() {
+  runDesktopBuild({});
+}
+
+function scrollMessages(smooth = false) {
+  const el = document.getElementById('chat-messages');
+  el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'instant' });
+}
+
+function appendChunk(text) {
+  streamBuffer += text;
+  const rt = document.getElementById('response-text');
+  rt.innerHTML = DOMPurify.sanitize(marked.parse(streamBuffer));
+  streamImages.forEach(src => {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'margin-top:16px;border-radius:12px;overflow:hidden;border:1px solid var(--border)';
+    const img = document.createElement('img');
+    img.src = src;
+    img.style.cssText = 'width:100%;display:block;';
+    wrap.appendChild(img);
+    rt.appendChild(wrap);
+  });
+  scrollMessages();
+}
+
+function appendImage(src) {
+  streamImages.push(src);
+  const rt   = document.getElementById('response-text');
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'margin-top:16px;border-radius:12px;overflow:hidden;border:1px solid var(--border)';
+  const img  = document.createElement('img');
+  img.src    = src;
+  img.style.cssText = 'width:100%;display:block;';
+  wrap.appendChild(img);
+  rt.appendChild(wrap);
+}
+
+function showMeta(elapsed, dataContexts) {
+  const meta = document.getElementById('response-meta');
+  const time = document.getElementById('meta-time');
+  const ctx  = document.getElementById('meta-context');
+  if (time) time.textContent = elapsed ? `${elapsed}s` : 'under 30 seconds';
+  if (ctx)  ctx.textContent  = dataContexts ? `${dataContexts} data context${dataContexts > 1 ? 's' : ''}` : '1 data context';
+  meta.style.display = 'flex';
+}
+
+/* ─── History chrome — renders completed turns around the live turn ── */
+function buildStaticPair(turn) {
+  const wrap = document.createElement('div');
+  wrap.className = 'history-chrome';
+  const userMsg = document.createElement('div');
+  userMsg.className = 'msg user';
+  userMsg.innerHTML = `<div class="msg-avatar user-av">AF</div><div class="msg-bubble"></div>`;
+  userMsg.querySelector('.msg-bubble').textContent = turn.question;
+  const botMsg = document.createElement('div');
+  botMsg.className = 'msg bot';
+  botMsg.innerHTML = `<div class="msg-avatar bot-av">${BOT_ICON_SVG}</div><div class="msg-bubble md-content"></div>`;
+  botMsg.querySelector('.msg-bubble').innerHTML = turn.answerHtml;
+  wrap.appendChild(userMsg);
+  wrap.appendChild(botMsg);
+  return wrap;
+}
+
+function buildHistoryStrip(turns) {
+  const strip = document.createElement('div');
+  strip.className = 'history-strip history-chrome';
+  turns.forEach((t, i) => {
+    const row = document.createElement('div');
+    row.className = 'history-row';
+    row.innerHTML = `<span class="qnum">Q${i + 1}</span><span class="qtext"></span><span class="chev">▾</span>`;
+    row.querySelector('.qtext').textContent = t.question;
+    row.addEventListener('click', () => {
+      const existing = row.querySelector('.expanded-answer');
+      if (existing) { existing.remove(); row.querySelector('.chev').textContent = '▾'; return; }
+      const ans = document.createElement('div');
+      ans.className = 'expanded-answer md-content';
+      ans.innerHTML = t.answerHtml;
+      row.querySelector('.qtext').appendChild(ans);
+      row.querySelector('.chev').textContent = '▴';
+    });
+    strip.appendChild(row);
+  });
+  return strip;
+}
+
+function buildCrumbRow(turns) {
+  const row = document.createElement('div');
+  row.className = 'crumb-row history-chrome';
+  turns.forEach((t, i) => {
+    if (i > 0) {
+      const arrow = document.createElement('span');
+      arrow.className = 'crumb-arrow';
+      arrow.textContent = '→';
+      row.appendChild(arrow);
+    }
+    const chip = document.createElement('div');
+    chip.className = 'crumb';
+    chip.title = t.question;
+    chip.textContent = `Q${i + 1} · ${t.question.slice(0, 28)}${t.question.length > 28 ? '…' : ''}`;
+    row.appendChild(chip);
+  });
+  return row;
+}
+
+function buildDrawerItem(turn, i) {
+  const item = document.createElement('div');
+  item.className = 'drawer-item';
+  item.innerHTML = `<div class="dq"></div><div class="da"></div>`;
+  item.querySelector('.dq').textContent = `Q${i + 1} — ${turn.question}`;
+  const plain = turn.answerHtml.replace(/<[^>]+>/g, '').trim();
+  item.querySelector('.da').textContent = plain.length > 90 ? plain.slice(0, 90) + '…' : plain;
+  return item;
+}
+
+function ensureDrawerFrame() {
+  let frame = document.getElementById('drawer-frame');
+  if (frame) return document.getElementById('drawer-panel');
+  const chatMessages = document.getElementById('chat-messages');
+  frame = document.createElement('div');
+  frame.className = 'drawer-frame';
+  frame.id = 'drawer-frame';
+  chatMessages.parentNode.insertBefore(frame, chatMessages);
+  const main = document.createElement('div');
+  main.className = 'drawer-main';
+  main.appendChild(chatMessages);
+  frame.appendChild(main);
+  const panel = document.createElement('div');
+  panel.className = 'drawer-panel';
+  panel.id = 'drawer-panel';
+  frame.appendChild(panel);
+  return panel;
+}
+
+function teardownDrawerFrame() {
+  const frame = document.getElementById('drawer-frame');
+  if (!frame) return;
+  const chatMessages = document.getElementById('chat-messages');
+  frame.parentNode.insertBefore(chatMessages, frame);
+  frame.remove();
+}
+
+function renderHistoryChrome() {
+  document.querySelectorAll('.history-chrome').forEach(el => el.remove());
+  if (renderMode !== 'drawer') teardownDrawerFrame();
+
+  const chatMessages = document.getElementById('chat-messages');
+  const anchor        = document.getElementById('chat-user-msg');
+
+  if (renderMode === 'thread') {
+    turnHistory.forEach(t => chatMessages.insertBefore(buildStaticPair(t), anchor));
+  } else if (renderMode === 'collapsed' && turnHistory.length) {
+    chatMessages.insertBefore(buildHistoryStrip(turnHistory), anchor);
+  } else if (renderMode === 'chips' && turnHistory.length) {
+    chatMessages.insertBefore(buildCrumbRow(turnHistory), anchor);
+  } else if (renderMode === 'drawer') {
+    const panel = ensureDrawerFrame();
+    panel.innerHTML = '<div class="drawer-title">This conversation</div>';
+    if (turnHistory.length) {
+      turnHistory.forEach((t, i) => panel.appendChild(buildDrawerItem(t, i)));
+    } else {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'font-size:11px;color:var(--text-3);';
+      empty.textContent = 'History appears here after your first question.';
+      panel.appendChild(empty);
+    }
+  }
+  scrollMessages();
+}
+
+document.querySelectorAll('#mode-switcher-row .mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    renderMode = btn.dataset.mode;
+    document.querySelectorAll('#mode-switcher-row .mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+    renderHistoryChrome();
+  });
+});
+renderHistoryChrome();
+
+function startChat(prompt) {
+  if (isStreaming) {
+    currentAbortController?.abort();
+    currentAbortController = null;
+    streamBuffer = '';
+    streamImages = [];
+    setStreaming(false);
+    return;
+  }
+  if (!prompt.trim()) return;
+
+  resetChat();
+  setStreaming(true);
+  lastUserQuestion = prompt;
+
+  document.getElementById('user-bubble').textContent = prompt;
+  document.getElementById('chat-user-msg').style.display = 'flex';
+  document.getElementById('chat-loading').style.display  = 'flex';
+  document.getElementById('chat-input').value            = '';
+
+  messages.push({ role: 'user', content: prompt });
+
+  currentAbortController = new AbortController();
+
+  fetch('/api/chat', { method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages }),
+    signal: currentAbortController.signal })
+  .then(res => {
+    const reader  = res.body.getReader();
+    const decoder = new TextDecoder();
+    let   buf     = '';
+
+    function read() {
+      reader.read().then(({ done, value }) => {
+        if (done) { setStreaming(false); return; }
+        buf += decoder.decode(value, { stream: true });
+        const parts = buf.split('\n\n');
+        buf = parts.pop();
+        parts.forEach(part => {
+          const eMatch = part.match(/^event: (\w+)/m);
+          const dMatch = part.match(/^data: (.+)/m);
+          if (!eMatch || !dMatch) return;
+          const ev   = eMatch[1];
+          const data = JSON.parse(dMatch[1]);
+
+          if (ev === 'trace') {
+            document.getElementById('chat-loading').style.display  = 'none';
+            document.getElementById('chat-response').style.display = 'flex';
+            appendTrace(data.status, data.tool, data.text);
+          }
+          if (ev === 'chunk') {
+            document.getElementById('chat-loading').style.display  = 'none';
+            document.getElementById('chat-response').style.display = 'flex';
+            appendChunk(data.text);
+          }
+          if (ev === 'image') {
+            document.getElementById('chat-response').style.display = 'flex';
+            appendImage(data.src);
+          }
+          if (ev === 'meta') {
+            showMeta(data.elapsed, data.dataContexts);
+            lastQueryContext = data.queryContext || null;
+            lastQueryContexts = data.queryContexts || (lastQueryContext ? [lastQueryContext] : []);
+            document.getElementById('create-workbook-btn').style.display = lastQueryContext ? 'inline-block' : 'none';
+          }
+          if (ev === 'done') {
+            document.getElementById('chat-loading').style.display  = 'none';
+            scrollMessages(true);
+            currentAbortController = null;
+            setStreaming(false);
+            const lastText = document.getElementById('response-text').innerText;
+            messages.push({ role: 'assistant', content: lastText });
+            turnHistory.push({
+              question: document.getElementById('user-bubble').textContent,
+              answerHtml: document.getElementById('response-text').innerHTML
+            });
+            renderHistoryChrome();
+            streamBuffer = '';
+            streamImages = [];
+          }
+          if (ev === 'error') {
+            document.getElementById('chat-response').style.display = 'flex';
+            document.getElementById('response-text').textContent = `Error: ${data.message}`;
+            currentAbortController = null;
+            setStreaming(false);
+            streamBuffer = '';
+            streamImages = [];
+          }
+        });
+        read();
+      });
+    }
+    read();
+  })
+  .catch(err => {
+    if (err.name !== 'AbortError') {
+      document.getElementById('chat-loading').style.display  = 'none';
+      document.getElementById('chat-response').style.display = 'flex';
+      document.getElementById('response-text').textContent = `Connection error: ${err.message}`;
+    }
+    currentAbortController = null;
+    setStreaming(false);
+    streamBuffer = '';
+    streamImages = [];
+  });
+}
+
+/* ─── Wire send button and Enter key ────────────────────────── */
+document.getElementById('chat-send-btn').onclick = () =>
+  startChat(document.getElementById('chat-input').value);
+
+document.getElementById('chat-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    startChat(document.getElementById('chat-input').value);
+  }
+});
+
+/* ─── Health poll — connection badge ────────────────────────── */
+async function pollHealth() {
+  const badge = document.querySelector('.chat-badge.green');
+  if (!badge) return;
+  try {
+    const r = await fetch('/api/health');
+    if (r.ok) {
+      badge.textContent = '● Connected';
+      badge.style.borderColor = 'rgba(52,211,153,0.3)';
+      badge.style.color       = '#34d399';
+    } else throw new Error();
+  } catch {
+    badge.textContent = '● Offline';
+    badge.style.borderColor = 'rgba(255,255,255,0.12)';
+    badge.style.color       = 'rgba(255,255,255,0.42)';
+  }
+}
+pollHealth();
+setInterval(pollHealth, 30000);
+
+/* ─── Bar fill init ─────────────────────────────────────────── */
+document.querySelectorAll('.bar-fill').forEach(bar => {
+  bar.style.transform = 'scaleX(0)';
+  bar.style.transformOrigin = 'left';
+});
+
+/* ─── Panel open/close ──────────────────────────────────────── */
+function openPanel() { document.getElementById('slide-out-panel').classList.add('panel-open'); document.getElementById('panel-overlay').classList.add('panel-open'); }
+function closePanel() { document.getElementById('slide-out-panel').classList.remove('panel-open'); document.getElementById('panel-overlay').classList.remove('panel-open'); }
+
+/* ─── Panel resize ──────────────────────────────────────── */
+(function () {
+  const panel  = document.getElementById('slide-out-panel');
+  const handle = document.getElementById('panel-resize-handle');
+  const MIN_W  = 380;
+  const maxW   = () => Math.floor(window.innerWidth * 0.95);
+
+  const saved = localStorage.getItem('panelWidth');
+  if (saved) panel.style.setProperty('--panel-width', saved + 'px');
+
+  handle.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    handle.setPointerCapture(e.pointerId);
+    handle.classList.add('dragging');
+    handle.addEventListener('pointermove', onMove);
+    handle.addEventListener('pointerup', onUp, { once: true });
+  });
+
+  function onMove(e) {
+    const w = Math.min(Math.max(window.innerWidth - e.clientX, MIN_W), maxW());
+    panel.style.setProperty('--panel-width', w + 'px');
+  }
+
+  function onUp() {
+    handle.classList.remove('dragging');
+    handle.removeEventListener('pointermove', onMove);
+    localStorage.setItem('panelWidth', parseInt(panel.style.getPropertyValue('--panel-width')));
+  }
+}());
+</script>
+</body>
+</html>

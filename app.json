@@ -1,0 +1,34 @@
+{
+  "name": "Rugby Australia Tableau MCP Demo",
+  "description": "Rugby Australia Wallabies + Super Rugby tactical intelligence exec briefing — Tableau MCP + Claude.",
+  "keywords": ["rugby-australia", "wallabies", "super-rugby", "tableau", "mcp", "demo", "anthropic", "claude"],
+  "repository": "https://github.com/jamesrowntree/rugby-australia-tab-mcp-demo",
+  "stack": "heroku-24",
+  "buildpacks": [
+    { "url": "heroku/nodejs" }
+  ],
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "eco"
+    }
+  },
+  "env": {
+    "SERVER": {
+      "description": "Tableau Cloud pod URL, e.g. https://10ax.online.tableau.com",
+      "required": true
+    },
+    "SITE_NAME": {
+      "description": "Tableau site name (segment after /t/ in dashboard URLs).",
+      "required": true
+    },
+    "PAT_NAME": {
+      "description": "Tableau Personal Access Token name.",
+      "required": true
+    },
+    "PAT_VALUE": {
+      "description": "Tableau PAT secret value.",
+      "required": true
+    }
+  }
+}

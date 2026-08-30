@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rugby Australia — Tableau MCP Demo</title>
+<style>
+  :root {
+    --green: #003C1E;
+    --green-dim: rgba(0,60,30,0.06);
+    --gold: #FFCC00;
+    --gold-dim: rgba(255,204,0,0.15);
+    --bg: #F7F7F5;
+    --bg-card: #FFFFFF;
+    --text: #111827;
+    --text-2: #4B5563;
+    --border: rgba(0,0,0,0.10);
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+  }
+  header {
+    background: var(--green);
+    color: #fff;
+    padding: 40px 24px 32px;
+  }
+  header .wrap { max-width: 800px; margin: 0 auto; }
+  header h1 { margin: 0 0 8px; font-size: 28px; }
+  header .tag {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--green);
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+  main { max-width: 800px; margin: 0 auto; padding: 32px 24px 80px; }
+  h2 {
+    font-size: 20px;
+    margin: 40px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--gold);
+    color: var(--green);
+  }
+  h3 { font-size: 16px; margin: 24px 0 8px; color: var(--green); }
+  h4 { font-size: 14px; margin: 20px 0 6px; color: var(--text); }
+  p, li { color: var(--text); }
+  em.lede { color: var(--text-2); }
+  a { color: var(--green); text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; }
+  a:hover { color: #0a5a30; }
+  code {
+    background: var(--green-dim);
+    color: var(--green);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 0.9em;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+  }
+  pre {
+    background: #0e1d17;
+    color: #e7f3ec;
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 20px;
+    font-size: 14px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    background: var(--green-dim);
+    color: var(--green);
+    font-weight: 700;
+  }
+  tr:last-child td { border-bottom: none; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin: 16px 0;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--green);
+    background: var(--gold-dim);
+    border: 1px solid var(--gold);
+    padding: 2px 9px;
+    border-radius: 20px;
+    margin: 0 4px 4px 0;
+  }
+  footer {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 24px 60px;
+    color: var(--text-2);
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="tag">Solution Engineering Demo</span>
+    <h1>Rugby Australia — Tableau MCP Demo</h1>
+    <p><em class="lede">A workshop demo built for an <strong>exec briefing at Rugby Australia</strong> — 30 minutes,
+    mixed audience (CEO · CCO · Head of Participation · Director of High
+    Performance · CDO). The story is <em>"the strategic questions about rugby live
+    between two dashboards — MCP turns your Tableau site from a destination into
+    a conversation."</em></em></p>
+  </div>
+</header>
+
+<main>
+
+  <p>Four scripted prompts across two Tableau datasources:</p>
+  <ol>
+    <li><strong>Set-Piece Dominance</strong> — Reds 91% vs Force 70% across Australian
+      Super Rugby franchises (Brumbies close behind at 85%)</li>
+    <li><strong>Wallabies Kicking Territory</strong> — 27.5m (2020) → 34.5m (2025), the
+      territorial game plan measured</li>
+    <li><strong>Ruck Speed by Opposition</strong> — All Blacks 2.26s vs Wales 3.09s (0.8s
+      gap — the Wallabies play fast when they have to)</li>
+    <li><strong>The Pathway Pattern</strong> <em>(cross-datasource)</em> — Brumbies convert 41% of
+      tries from turnover ball; Wallabies aggregate at 38%. Coaching pattern
+      is measurable.</li>
+  </ol>
+  <p>Full facilitator script: <a href="./demo-prompts.md"><code>demo-prompts.md</code></a>.</p>
+
+  <hr>
+
+  <h2>What's in this repo</h2>
+  <table>
+    <thead><tr><th>Path</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>scripts/generate_rugby_data.py</code></td><td>Deterministic Python generator for the two datasources. Uses <code>RNG_SEED=20260806</code> — regenerate any time.</td></tr>
+      <tr><td><code>data/rugby_wallabies_test_events.csv</code></td><td>~6,000 phase-play chains across ~55 Wallabies Tests, 2020–2025. Real fixtures + opponents + venues, synthetic tactical events.</td></tr>
+      <tr><td><code>data/rugby_super_rugby_events.csv</code></td><td>~3,700 chains across ~35 sampled Super Rugby Pacific matches, 2022–2025. Australian franchises vs NZ + Pacific opposition.</td></tr>
+      <tr><td><code>system-prompt.js</code></td><td>Locks the demo agent to the two datasources with pre-verified space-separated field names + 4-prompt guide.</td></tr>
+      <tr><td><code>demo-prompts.md</code></td><td>Facilitator script — verbal setups, exact prompts, expected answer tables, lines to land.</td></tr>
+      <tr><td><code>showcase-website.html</code></td><td>Rugby Australia-branded custom UI (gold + green, 4 prompt chips, story cards).</td></tr>
+      <tr><td><code>agent-loop.js</code> / <code>server.js</code></td><td>Node.js chat proxy that connects the browser UI to Claude + tableau-mcp. Runs on <code>localhost:3928</code> locally.</td></tr>
+      <tr><td><code>Procfile</code> / <code>heroku-start.sh</code> / <code>app.json</code></td><td>Heroku scaffolding. Currently deploys vanilla <code>@tableau/mcp-server</code>.</td></tr>
+      <tr><td><code>PUBLISH.md</code> / <code>DEPLOY.md</code></td><td>Step-by-step for publishing CSVs to Tableau + Heroku deploy.</td></tr>
+    </tbody>
+  </table>
+
+  <p>Data is fully synthetic — real fixtures + venues, synthesized event data
+  calibrated to modern rugby norms. There are no real Rugby Australia
+  records in this repository.</p>
+
+  <hr>
+
+  <h2>Two ways to run the demo</h2>
+
+  <h3>Option 1 — Local custom UI (used for the workshop itself)</h3>
+  <p>Runs the branded Rugby AU landing page + chat interface on <code>localhost:3928</code>.</p>
+
+<pre><code># Terminal 1 — start local tableau-mcp on :3927 (PAT auth, reads .env)
+./start-tableau-mcp-local.sh
+
+# Terminal 2 — start Rugby AU demo server on :3928
+node server.js</code></pre>
+
+  <p>Open <a href="http://localhost:3928">http://localhost:3928</a>. Click the four prompt chips.</p>
+  <p>Requires <code>.env</code> (LLM gateway creds + Tableau PAT) — not committed. See
+  <code>.env.example</code>.</p>
+
+  <h4>Analytics AI Assistant panel</h4>
+  <p>The slide-out chat panel's header shows two badges alongside the live
+  MCP connection status — both reflect the real backend, not placeholders:</p>
+  <div class="card">
+    <span class="badge">Tableau Cloud · &lt;site&gt;</span> the Tableau Cloud site the local
+    <code>@tableau/mcp-server</code> is authenticated against (<code>TABLEAU_SITE_NAME</code> in <code>.env</code>).<br><br>
+    <span class="badge">&lt;model&gt; · LLM Gateway</span> the Claude model (<code>CLAUDE_MODEL</code>)
+    in use, reached via a configurable LLM gateway (see <code>.env.example</code>).
+  </div>
+  <p>These two strings are currently hardcoded in <code>showcase-website.html</code>'s
+  <code>.chat-badges</code> row — update them there if you swap sites or models for a
+  client build.</p>
+
+  <p>Each of the four prompt chips also carries a <strong>"View in Tableau ↗"</strong> link
+  to its matching published view (see <code>system-prompt.js</code>'s
+  <code>STANDARD_QUESTION_VIEWS</code>, served via <code>GET /api/standard-question-views</code>).
+  For a client-specific bundle, override any of the four links without
+  touching code by setting these in <code>.env</code>:</p>
+
+<pre><code>TABLEAU_VIEW_SETPIECE_URL=
+TABLEAU_VIEW_TERRITORY_URL=
+TABLEAU_VIEW_RUCKSPEED_URL=
+TABLEAU_VIEW_PATHWAYPATTERN_URL=</code></pre>
+
+  <p>Unset vars fall back to the URLs baked into <code>system-prompt.js</code>.</p>
+
+  <h3>Option 2 — Externally hosted</h3>
+  <p><em>This demo can also be deployed to an external hosting platform
+  (e.g. Heroku, Railway) so it's reachable without running anything
+  locally. See <code>DEPLOY.md</code> for a walkthrough of one such setup.</em></p>
+
+  <hr>
+
+  <h2>Regenerating the data</h2>
+<pre><code>python3 scripts/generate_rugby_data.py</code></pre>
+  <p>Edit <code>TEAM_SET_PIECE_STRENGTH</code>, <code>TEAM_RUCK_SPEED_MEAN</code>,
+  <code>TEAM_TURNOVER_TO_TRY_RATE</code>, or <code>TEAM_KICK_METRES_MEAN</code> in the generator
+  to adjust story numbers. Change <code>RNG_SEED</code> for a fresh layout.</p>
+  <p>Then re-publish both CSVs to Tableau (delete-and-replace).</p>
+
+  <hr>
+
+  <h2>Publishing to Tableau</h2>
+  <p>Full walkthrough: <a href="./PUBLISH.md"><code>PUBLISH.md</code></a>. Short version:</p>
+  <ol>
+    <li>Sign into your Tableau Cloud site</li>
+    <li>Publish both CSVs — <strong>exact names, em-dashes not hyphens</strong>:
+      <ul>
+        <li><code>Rugby Australia — Wallabies Test Match Events</code></li>
+        <li><code>Rugby Australia — Super Rugby Pacific Match Events</code></li>
+      </ul>
+    </li>
+    <li>Verify field types (dates as Date, numeric fields as Number)</li>
+    <li>System prompt is pre-configured for space-separated field names
+      Tableau produces on publish (e.g. <code>Chain Start Zone</code>, not
+      <code>chain_start_zone</code>)</li>
+  </ol>
+
+
+</main>
+
+</body>
+</html>

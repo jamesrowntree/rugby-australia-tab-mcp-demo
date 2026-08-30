@@ -1,0 +1,16 @@
+{
+  "name": "rugby-australia-tab-mcp-demo-server",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "sh start.sh",
+    "start:node": "node server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/bedrock-sdk": "^0.26.4",
+    "@anthropic-ai/sdk": "latest",
+    "@modelcontextprotocol/sdk": "latest",
+    "dotenv": "latest",
+    "jsonwebtoken": "^9.0.3"
+  }
+}
